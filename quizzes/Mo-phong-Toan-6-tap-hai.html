@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Mô phỏng Toán 6 tập hai</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes: true },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'], ignoreHtmlClass: 'no-mathjax' },
+  chtml: { scale: 1 }, startup: { typeset: true }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" onerror="window.__mjFailed=true"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f7; --panel:#ffffff; --panel2:#f6f8fc; --ink:#17233b; --muted:#5d6b84; --line:#d9e1ee;
+  --c6:#0e7c86; --c7:#c2570b; --c8:#6d4fc2; --c9:#c22a5a;
+  --accent:#0e7c86; --ok:#12805c; --bad:#c0392b; --radius:16px;
+  --shadow:0 10px 30px rgba(23,35,59,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0d1420;--panel:#16202f;--panel2:#1b2839;--ink:#e8eef7;--muted:#9fb0c7;--line:#2a3a50;
+  --c6:#2bb3bf;--c7:#f08a3c;--c8:#a78bfa;--c9:#f472a0;--accent:#2bb3bf;--ok:#34d399;--bad:#f87171;
+  --shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Be Vietnam Pro","Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.wrap{max-width:1380px;margin:0 auto;padding:0 16px 40px}
+
+/* ---------- hero ---------- */
+.hero{padding:26px 0 6px}
+.hero .kicker{font-size:.82rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.hero h1{margin:4px 0 6px;font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.15;font-weight:800}
+.hero p{margin:0;color:var(--muted);max-width:760px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;box-shadow:var(--shadow)}
+.stat b{font-size:1.15rem}
+.stat span{color:var(--muted);font-size:.85rem;margin-left:4px}
+.progressbox{flex:1 1 220px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;box-shadow:var(--shadow)}
+.progressbox .bar{height:10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:5px}
+.progressbox .fill{height:100%;width:0;background:linear-gradient(90deg,var(--c6),var(--c8));transition:width .4s}
+#mjNotice{display:none;margin:14px 0 0;padding:10px 14px;border-radius:12px;background:#fff7ed;color:#9a3412;font-size:.88rem;border:1px solid #fed7aa}
+
+/* ---------- chapter cards ---------- */
+.chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 22px}
+.ch-card{text-align:left;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--cc);border-radius:var(--radius);
+  padding:16px;box-shadow:var(--shadow);color:var(--ink);min-height:44px;transition:transform .15s,border-color .15s}
+.ch-card:hover{transform:translateY(-2px)}
+.ch-card .rn{font-weight:800;color:var(--cc);font-size:.85rem;letter-spacing:.06em}
+.ch-card h2{margin:4px 0 4px;font-size:1.08rem;line-height:1.3}
+.ch-card p{margin:0;color:var(--muted);font-size:.87rem}
+.ch-card .go{margin-top:10px;font-weight:700;color:var(--cc);font-size:.88rem}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:292px minmax(0,1fr);gap:18px;align-items:start}
+nav.side{position:sticky;top:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;max-height:calc(100vh - 28px);overflow:auto}
+nav.side h2{margin:0 0 8px;font-size:.95rem}
+.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);min-height:44px}
+.nav-ch{margin-top:14px}
+.nav-ch>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;padding:8px 6px;
+  font-weight:800;color:var(--cc);text-align:left;min-height:40px;border-radius:8px}
+.nav-ch>button small{color:var(--muted);font-weight:600}
+.nav-lessons{display:flex;flex-direction:column;gap:2px}
+.nav-lessons button{display:flex;gap:9px;align-items:baseline;text-align:left;background:none;border:0;border-radius:9px;
+  padding:8px 9px;color:var(--ink);font-size:.9rem;min-height:40px;line-height:1.35}
+.nav-lessons button:hover{background:var(--panel2)}
+.nav-lessons button.active{background:color-mix(in srgb,var(--cc) 14%,transparent);font-weight:700}
+.nav-lessons .no{font-weight:800;color:var(--cc);min-width:24px}
+.nav-lessons .done{margin-left:auto;color:var(--ok);font-weight:800}
+.mnav{display:none}
+
+/* ---------- lesson ---------- */
+.lesson{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}
+.lesson-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:12px}
+.lesson-head .badge{background:color-mix(in srgb,var(--cc) 15%,transparent);color:var(--cc);font-weight:800;border-radius:99px;padding:3px 12px;font-size:.85rem}
+.lesson-head h2{margin:0;font-size:clamp(1.25rem,3vw,1.7rem);line-height:1.25;flex:1 1 260px}
+.goal{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.goal .box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.goal h3{margin:0 0 5px;font-size:.9rem;color:var(--cc)}
+.goal p{margin:0;font-size:.94rem}
+.keyformula{font-size:1.02rem;text-align:center;padding:4px 0}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.stage{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:300px}
+.stage svg{width:100%;height:auto;display:block}
+.stage .drag{cursor:grab;touch-action:none}
+.stage .drag:active{cursor:grabbing}
+.controls{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.controls h3{margin:0 0 10px;font-size:.95rem}
+.ctrl{margin-bottom:12px}
+.ctrl .lab{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;margin-bottom:3px}
+.ctrl output{font-weight:800;color:var(--cc);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--cc);min-height:36px;margin:0}
+.ctrl select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-height:44px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:700;background:var(--cc);color:#fff;min-height:44px}
+.btn.secondary{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn:active{transform:translateY(1px)}
+.readout{margin-top:14px;background:color-mix(in srgb,var(--cc) 8%,var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.readout h3{margin:0 0 6px;font-size:.95rem;color:var(--cc)}
+.readout p{margin:4px 0}
+.readout .big{font-size:1.12rem;font-weight:700}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.15;font-weight:700}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 5px}
+.fr>span:last-child{padding:0 5px}
+.mono{font-family:"IBM Plex Mono",monospace;white-space:pre;font-size:1.05rem;line-height:1.5;background:var(--panel);
+  border:1px solid var(--line);border-radius:10px;padding:10px 16px;display:inline-block;overflow-x:auto;max-width:100%}
+table.data{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0}
+table.data th,table.data td{border:1px solid var(--line);padding:7px 9px;text-align:center}
+table.data th{background:var(--panel2)}
+table.data td:first-child{text-align:left;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip{border:1.5px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 13px;font-weight:700}
+.chip.fav{border-color:var(--cc);color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent)}
+.chip.hit{background:var(--cc);color:#fff;border-color:var(--cc)}
+.sections{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.panelbox{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
+.panelbox h3{margin:0 0 10px;font-size:1rem}
+.qitem{border-top:1px dashed var(--line);padding:11px 0}
+.qitem:first-of-type{border-top:0;padding-top:2px}
+.qitem p{margin:0 0 7px}
+.hint{background:color-mix(in srgb,var(--ok) 10%,var(--panel));border-radius:10px;padding:9px 12px;margin-top:8px;font-size:.93rem}
+.smallbtn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:8px 13px;font-weight:700;min-height:40px}
+.opts{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.opts button{text-align:left;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 13px;min-height:44px}
+.opts button:hover{border-color:var(--cc)}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);font-weight:700}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.feedback{font-size:.93rem;border-radius:10px;padding:9px 12px;margin-top:6px}
+.feedback.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.feedback.no{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.prevnext{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.prevnext button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:11px;padding:11px 16px;font-weight:700;min-height:46px;max-width:100%}
+.prevnext button:disabled{opacity:.4;cursor:default}
+footer{margin-top:26px;text-align:center;color:var(--muted);font-size:.9rem}
+footer b{color:var(--ink)}
+@media (max-width:1020px){
+  .chapters{grid-template-columns:1fr 1fr}
+  .layout{grid-template-columns:1fr}
+  nav.side{display:none}
+  .mnav{display:block;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;margin-bottom:16px}
+  .mnav .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .mnav .row button{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:99px;padding:9px 14px;font-weight:700;min-height:42px}
+  .mnav .row button.active{border-color:var(--cc);color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent)}
+  .mnav select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);min-height:48px}
+  .simgrid{grid-template-columns:1fr}
+  .goal,.sections{grid-template-columns:1fr}
+  .lesson{padding:15px}
+}
+@media (max-width:560px){.chapters{grid-template-columns:1fr}.stage{min-height:220px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">Kết nối tri thức với cuộc sống · Học kì 2</div>
+    <h1>Mô phỏng Toán 6 — Tập hai</h1>
+    <p>Toàn bộ cuốn sách trong một trang: 21 bài từ Phân số đến Xác suất thực nghiệm. Mỗi bài có mô hình kéo-thả, thanh trượt và số đo cập nhật ngay để học sinh tự khám phá trước khi học quy tắc.</p>
+    <div class="hero-stats">
+      <div class="stat"><b>4</b><span>chương</span></div>
+      <div class="stat"><b>21</b><span>bài mô phỏng</span></div>
+      <div class="stat"><b>42</b><span>câu kiểm tra nhanh</span></div>
+      <div class="progressbox"><b id="progText">Đã mở 0/21 bài</b>
+        <div class="bar"><div class="fill" id="progFill"></div></div></div>
+    </div>
+    <p id="mjNotice">Không tải được bộ hiển thị công thức MathJax (cần mạng). Mô phỏng vẫn chạy bình thường; công thức được dựng bằng bộ dự phòng trong trang.</p>
+  </header>
+
+  <section class="chapters" id="chapterCards" aria-label="Bốn chương của sách"></section>
+
+  <div class="mnav" id="mnav">
+    <div class="row" id="mChapters"></div>
+    <label for="mLesson" style="display:block;font-weight:700;margin-bottom:6px">Chọn bài</label>
+    <select id="mLesson"></select>
+  </div>
+
+  <div class="layout">
+    <nav class="side" aria-label="Mục lục bài học">
+      <h2>Mục lục</h2>
+      <input class="search" id="search" type="search" placeholder="Tìm bài… (vd: trung điểm)" aria-label="Tìm bài">
+      <div id="navList"></div>
+    </nav>
+    <main id="lessonRoot" aria-live="off"></main>
+  </div>
+
+  <footer><b>MCT MATH – Thầy Mai Công Tới</b><br>Mô phỏng Toán 6 tập hai · Kết nối tri thức với cuộc sống</footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 2) => Number.isFinite(x) ? Number(x.toFixed(d)).toString().replace(".", ",") : "–";
+const fmtF = (x, d = 2) => Number.isFinite(x) ? x.toFixed(d).replace(".", ",") : "–";
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; };
+const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+const simp = (a, b) => { const g = gcd(a, b); let x = a / g, y = b / g; if (y < 0) { x = -x; y = -y; } return [x, y]; };
+const FR = (a, b) => b === 1 ? `<b>${a}</b>` : `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const sgn = x => x < 0 ? "−" + Math.abs(x) : "" + x;
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+/* Dựng công thức dự phòng khi MathJax không tải được (mất mạng):
+   chuyển tập lệnh TeX dùng trong trang thành HTML đọc được. */
+function texGroup(str, i) { /* str[i] === '{' -> [nội dung, vị trí sau '}'] */
+  let depth = 0;
+  for (let j = i; j < str.length; j++) {
+    if (str[j] === "{") depth++;
+    else if (str[j] === "}" && --depth === 0) return [str.slice(i + 1, j), j + 1];
+  }
+  return [str.slice(i + 1), str.length];
+}
+function texToHTML(tex) {
+  let out = "", i = 0;
+  const sym = { cdot: "·", ne: "≠", Leftrightarrow: "⇔", Rightarrow: "⇒", in: "∈", notin: "∉",
+    approx: "≈", star: "★", circ: "°", le: "≤", ge: "≥", times: "×" };
+  while (i < tex.length) {
+    const ch = tex[i];
+    if (ch === "\\") {
+      const m = /^\\([a-zA-Z]+|.)/.exec(tex.slice(i));
+      const cmd = m ? m[1] : "";
+      i += m ? m[0].length : 1;
+      if (cmd === "dfrac" || cmd === "frac") {
+        const [num, j1] = texGroup(tex, i), [den, j2] = texGroup(tex, j1);
+        out += `<span class="fr"><span>${texToHTML(num)}</span><span>${texToHTML(den)}</span></span>`;
+        i = j2;
+      } else if (cmd === "text") {
+        const [t, j] = texGroup(tex, i); out += esc(t); i = j;
+      } else if (cmd === "%") out += "%";
+      else if (cmd === " ") out += " ";
+      else if (sym[cmd]) out += sym[cmd];
+      else out += esc(cmd);
+    } else if (ch === "^") {
+      if (tex[i + 1] === "{") { const [t, j] = texGroup(tex, i + 1); out += `<sup>${texToHTML(t)}</sup>`; i = j; }
+      else { out += `<sup>${esc(tex[i + 1] || "")}</sup>`; i += 2; }
+    } else if (ch === "{" ) {
+      const [t, j] = texGroup(tex, i); out += texToHTML(t); i = j;
+    } else if (ch === "}") { i++; }
+    else { out += esc(ch); i++; }
+  }
+  return out;
+}
+function texFallback(el) {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) if (walker.currentNode.nodeValue.includes("$")) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    const span = document.createElement("span");
+    span.innerHTML = node.nodeValue.split(/(\$[^$]+\$)/g).map(part =>
+      part.startsWith("$") ? texToHTML(part.slice(1, -1)) : esc(part)).join("");
+    node.parentNode.replaceChild(span, node);
+  });
+}
+function typeset(el, tries) {
+  tries = tries || 0;
+  if (window.MathJax && MathJax.typesetPromise) {
+    if (MathJax.typesetClear) MathJax.typesetClear([el]);
+    MathJax.typesetPromise([el]).catch(() => texFallback(el));
+  } else if (!window.__mjFailed && tries < 10) {
+    setTimeout(() => typeset(el, tries + 1), 120);
+  } else {
+    texFallback(el);
+  }
+}
+
+/* ================= DỮ LIỆU SÁCH ================= */
+const CHAPTERS = [
+  { id: 6, rn: "Chương VI", name: "Phân số", color: "var(--c6)", hex: "#0e7c86", desc: "Bài 23–27 · Phân số bằng nhau, so sánh, bốn phép tính và hai bài toán về phân số." },
+  { id: 7, rn: "Chương VII", name: "Số thập phân", color: "var(--c7)", hex: "#c2570b", desc: "Bài 28–31 · Số thập phân, tính toán, làm tròn, tỉ số và tỉ số phần trăm." },
+  { id: 8, rn: "Chương VIII", name: "Những hình hình học cơ bản", color: "var(--c8)", hex: "#6d4fc2", desc: "Bài 32–37 · Điểm, đường thẳng, tia, đoạn thẳng, trung điểm và góc." },
+  { id: 9, rn: "Chương IX", name: "Dữ liệu và xác suất thực nghiệm", color: "var(--c9)", hex: "#c22a5a", desc: "Bài 38–43 · Thu thập dữ liệu, biểu đồ và xác suất thực nghiệm." }
+];
+const CH = id => CHAPTERS.find(c => c.id === id);
+
+/* q: câu hỏi khám phá [hỏi, gợi ý] · quiz: [hỏi, [đáp án], chỉ số đúng, giải thích] */
+const LESSONS = [
+{ id:23, ch:6, title:"Mở rộng khái niệm phân số. Phân số bằng nhau",
+  goal:"Nhận biết phân số $\\dfrac{a}{b}$ với $a, b$ là số nguyên, $b \\ne 0$; hiểu tính chất cơ bản của phân số, rút gọn và kiểm tra hai phân số bằng nhau bằng nhân chéo.",
+  key:"$\\dfrac{a}{b} = \\dfrac{a \\cdot m}{b \\cdot m}\\ (m \\ne 0)$ &nbsp;·&nbsp; $\\dfrac{a}{b} = \\dfrac{c}{d} \\Leftrightarrow a \\cdot d = b \\cdot c$",
+  explore:[["Kéo hệ số nhân $m$ từ 1 đến 6. Phần tô màu thay đổi thế nào, giá trị phân số có đổi không?","Thanh được chia nhỏ hơn và số phần tô cũng nhân lên cùng hệ số, nên diện tích tô màu không đổi: $\\dfrac{1}{2} = \\dfrac{2}{4} = \\dfrac{4}{8}$."],
+           ["Đặt tử số âm. Phân số âm nằm ở đâu so với số 0?","Tử và mẫu trái dấu thì phân số âm, nằm bên trái số 0 trên trục số. Đổi dấu cả tử và mẫu thì phân số không đổi."]],
+  quiz:[["Phân số nào bằng $\\dfrac{3}{5}$?",["$\\dfrac{6}{10}$","$\\dfrac{6}{15}$","$\\dfrac{9}{10}$","$\\dfrac{5}{3}$"],0,"Nhân cả tử và mẫu của $\\dfrac{3}{5}$ với 2 được $\\dfrac{6}{10}$."],
+        ["Rút gọn $\\dfrac{18}{24}$ đến tối giản được:",["$\\dfrac{9}{12}$","$\\dfrac{3}{4}$","$\\dfrac{6}{8}$","$\\dfrac{2}{3}$"],1,"Chia cả tử và mẫu cho ƯCLN là 6: $\\dfrac{18:6}{24:6} = \\dfrac{3}{4}$."]]},
+{ id:24, ch:6, title:"So sánh phân số. Hỗn số dương",
+  goal:"So sánh hai phân số bằng quy đồng mẫu, nhân chéo hoặc vị trí trên trục số; đổi phân số lớn hơn 1 thành hỗn số và ngược lại.",
+  key:"$\\dfrac{a}{b} < \\dfrac{c}{d} \\Leftrightarrow a \\cdot d < b \\cdot c\\ (b, d > 0)$ &nbsp;·&nbsp; $\\dfrac{7}{3} = 2\\dfrac{1}{3}$",
+  explore:[["So sánh $\\dfrac{3}{4}$ và $\\dfrac{5}{6}$ bằng hai thanh tô màu. Thanh nào dài hơn?","$\\dfrac{3}{4} = 0{,}75$ còn $\\dfrac{5}{6} \\approx 0{,}833$ nên $\\dfrac{3}{4} < \\dfrac{5}{6}$. Nhân chéo: $3 \\cdot 6 = 18 < 5 \\cdot 4 = 20$."],
+           ["Khi hai phân số cùng tử, mẫu càng lớn thì phân số thế nào? Thử $\\dfrac{3}{4}$ và $\\dfrac{3}{7}$.","Cùng tử dương, mẫu càng lớn thì mỗi phần càng nhỏ nên phân số càng nhỏ: $\\dfrac{3}{7} < \\dfrac{3}{4}$."]],
+  quiz:[["Phân số nào lớn nhất?",["$\\dfrac{2}{3}$","$\\dfrac{3}{4}$","$\\dfrac{5}{8}$","$\\dfrac{7}{12}$"],1,"Quy đồng mẫu 24: $\\dfrac{16}{24}, \\dfrac{18}{24}, \\dfrac{15}{24}, \\dfrac{14}{24}$ nên $\\dfrac{3}{4}$ lớn nhất."],
+        ["Hỗn số $3\\dfrac{2}{5}$ viết thành phân số là:",["$\\dfrac{11}{5}$","$\\dfrac{15}{5}$","$\\dfrac{17}{5}$","$\\dfrac{6}{5}$"],2,"$3\\dfrac{2}{5} = \\dfrac{3 \\cdot 5 + 2}{5} = \\dfrac{17}{5}$."]]},
+{ id:25, ch:6, title:"Phép cộng và phép trừ phân số",
+  goal:"Cộng, trừ hai phân số cùng mẫu và khác mẫu bằng cách quy đồng; nhận biết số đối của một phân số.",
+  key:"$\\dfrac{a}{m} + \\dfrac{b}{m} = \\dfrac{a+b}{m}$ &nbsp;·&nbsp; $\\dfrac{a}{b} - \\dfrac{c}{d} = \\dfrac{a}{b} + \\left(-\\dfrac{c}{d}\\right)$",
+  explore:[["Tính $\\dfrac{1}{2} + \\dfrac{1}{3}$ trên mô hình. Vì sao không cộng tử với tử, mẫu với mẫu?","Hai thanh chia phần khác nhau nên phải quy đồng mẫu 6: $\\dfrac{3}{6} + \\dfrac{2}{6} = \\dfrac{5}{6}$. Cộng thẳng $\\dfrac{2}{5}$ là sai."],
+           ["Trừ một phân số lớn hơn cho phân số nhỏ hơn, kết quả mang dấu gì?","Kết quả âm. Trừ là cộng với số đối: $\\dfrac{1}{4} - \\dfrac{3}{4} = -\\dfrac{1}{2}$."]],
+  quiz:[["$\\dfrac{2}{5} + \\dfrac{1}{3}$ bằng:",["$\\dfrac{3}{8}$","$\\dfrac{11}{15}$","$\\dfrac{3}{15}$","$\\dfrac{7}{15}$"],1,"Quy đồng mẫu 15: $\\dfrac{6}{15} + \\dfrac{5}{15} = \\dfrac{11}{15}$."],
+        ["Số đối của $\\dfrac{-3}{7}$ là:",["$\\dfrac{3}{7}$","$\\dfrac{-3}{7}$","$\\dfrac{7}{3}$","$\\dfrac{-7}{3}$"],0,"Hai số đối nhau có tổng bằng 0: $\\dfrac{-3}{7} + \\dfrac{3}{7} = 0$."]]},
+{ id:26, ch:6, title:"Phép nhân và phép chia phân số",
+  goal:"Nhân hai phân số qua mô hình diện tích; chia phân số bằng cách nhân với phân số nghịch đảo.",
+  key:"$\\dfrac{a}{b} \\cdot \\dfrac{c}{d} = \\dfrac{a \\cdot c}{b \\cdot d}$ &nbsp;·&nbsp; $\\dfrac{a}{b} : \\dfrac{c}{d} = \\dfrac{a}{b} \\cdot \\dfrac{d}{c}$",
+  explore:[["Nhân $\\dfrac{2}{3} \\cdot \\dfrac{3}{4}$ trên lưới diện tích: phần giao nhau chiếm bao nhiêu ô?","Lưới $3 \\times 4 = 12$ ô, phần giao $2 \\times 3 = 6$ ô nên tích là $\\dfrac{6}{12} = \\dfrac{1}{2}$."],
+           ["Chia $\\dfrac{3}{4} : \\dfrac{1}{2}$: trong $\\dfrac{3}{4}$ chứa mấy lần $\\dfrac{1}{2}$?","Chứa $1{,}5$ lần, tức $\\dfrac{3}{2}$. Đúng bằng $\\dfrac{3}{4} \\cdot \\dfrac{2}{1} = \\dfrac{3}{2}$."]],
+  quiz:[["$\\dfrac{4}{5} \\cdot \\dfrac{15}{8}$ bằng:",["$\\dfrac{3}{2}$","$\\dfrac{19}{13}$","$\\dfrac{60}{40}$ chưa rút gọn là sai","$\\dfrac{2}{3}$"],0,"Rút gọn chéo: $\\dfrac{4 \\cdot 15}{5 \\cdot 8} = \\dfrac{60}{40} = \\dfrac{3}{2}$."],
+        ["Số nghịch đảo của $\\dfrac{-5}{2}$ là:",["$\\dfrac{5}{2}$","$\\dfrac{-2}{5}$","$\\dfrac{2}{5}$","$\\dfrac{-5}{2}$"],1,"Tích của hai số nghịch đảo bằng 1: $\\dfrac{-5}{2} \\cdot \\dfrac{-2}{5} = 1$."]]},
+{ id:27, ch:6, title:"Hai bài toán về phân số",
+  goal:"Tìm giá trị phân số của một số cho trước và tìm một số khi biết giá trị phân số của nó, bằng thanh mô hình chia phần.",
+  key:"Tìm $\\dfrac{m}{n}$ của số $a$: $a \\cdot \\dfrac{m}{n}$ &nbsp;·&nbsp; Biết $\\dfrac{m}{n}$ của số đó là $b$: số đó $= b : \\dfrac{m}{n}$",
+  explore:[["Lớp có 40 học sinh, $\\dfrac{3}{5}$ là nữ. Thanh mô hình chia thành mấy phần, mỗi phần mấy bạn?","Chia 40 thành 5 phần, mỗi phần 8 bạn; lấy 3 phần được 24 bạn nữ."],
+           ["Biết $\\dfrac{2}{3}$ quãng đường là 12 km. Một phần của thanh mô hình dài bao nhiêu?","2 phần ứng với 12 km nên 1 phần là 6 km, cả quãng đường 3 phần là 18 km."]],
+  quiz:[["$\\dfrac{3}{4}$ của 28 bằng:",["18","21","24","16"],1,"$28 \\cdot \\dfrac{3}{4} = 21$."],
+        ["Biết $\\dfrac{5}{6}$ của một số là 30. Số đó là:",["25","30","36","42"],2,"Số đó bằng $30 : \\dfrac{5}{6} = 30 \\cdot \\dfrac{6}{5} = 36$."]]},
+{ id:28, ch:7, title:"Số thập phân",
+  goal:"Đọc, viết số thập phân; xác định giá trị của mỗi chữ số theo hàng; biểu diễn số thập phân trên trục số và viết dưới dạng phân số thập phân.",
+  key:"$2{,}47 = 2 + \\dfrac{4}{10} + \\dfrac{7}{100} = \\dfrac{247}{100}$",
+  explore:[["Kéo số tới 2,47. Chữ số 4 và 7 đứng ở hàng nào, giá trị bao nhiêu?","4 ở hàng phần mười, giá trị 0,4; 7 ở hàng phần trăm, giá trị 0,07."],
+           ["Số thập phân âm nằm ở đâu trên trục số? Số đối của −1,5 là gì?","Số âm nằm bên trái số 0; số đối của −1,5 là 1,5, cách đều số 0."]],
+  quiz:[["Chữ số 5 trong số 3,257 thuộc hàng nào?",["Hàng phần mười","Hàng phần trăm","Hàng phần nghìn","Hàng đơn vị"],1,"3,257: 2 ở hàng phần mười, 5 ở hàng phần trăm, 7 ở hàng phần nghìn."],
+        ["Số thập phân −0,75 viết thành phân số tối giản là:",["$\\dfrac{-75}{10}$","$\\dfrac{-3}{4}$","$\\dfrac{-7}{5}$","$\\dfrac{3}{4}$"],1,"$-0{,}75 = \\dfrac{-75}{100} = \\dfrac{-3}{4}$."]]},
+{ id:29, ch:7, title:"Tính toán với số thập phân",
+  goal:"Cộng, trừ, nhân, chia số thập phân bằng đặt tính: thẳng cột dấu phẩy khi cộng trừ, đếm chữ số thập phân khi nhân, chuyển dấu phẩy khi chia.",
+  key:"$1{,}25 + 0{,}7 = 1{,}95$ &nbsp;·&nbsp; $2{,}5 \\cdot 0{,}4 = 1$ &nbsp;·&nbsp; $7{,}5 : 2{,}5 = 3$",
+  explore:[["Nhân 2,5 với 0,4: tích lớn hơn hay nhỏ hơn 2,5? Vì sao?","Nhỏ hơn: nhân với số nhỏ hơn 1 thì kết quả giảm. $2{,}5 \\cdot 0{,}4 = 1$."],
+           ["Khi chia 7,5 : 2,5, vì sao được chuyển dấu phẩy ở cả hai số?","Nhân cả số bị chia và số chia với 10 thì thương không đổi: $75 : 25 = 3$."]],
+  quiz:[["$3{,}6 + 1{,}25$ bằng:",["4,85","4,31","4,61","5,85"],0,"Đặt tính thẳng cột dấu phẩy: 3,60 + 1,25 = 4,85."],
+        ["$0{,}6 \\cdot 0{,}5$ bằng:",["3","0,3","0,03","0,11"],1,"$6 \\cdot 5 = 30$, hai thừa số có tổng 2 chữ số thập phân nên tích là 0,30 = 0,3."]]},
+{ id:30, ch:7, title:"Làm tròn và ước lượng",
+  goal:"Làm tròn số thập phân tới một hàng cho trước theo quy tắc 5; ước lượng kết quả phép tính để kiểm tra tính hợp lí.",
+  key:"$2{,}47 \\approx 2{,}5$ (tới hàng phần mười) &nbsp;·&nbsp; $198 \\cdot 5 \\approx 200 \\cdot 5 = 1000$",
+  explore:[["Làm tròn 2,47 tới hàng phần mười: số nằm gần 2,4 hay 2,5 hơn trên trục số?","2,47 cách 2,5 là 0,03, cách 2,4 là 0,07 nên gần 2,5 hơn: $2{,}47 \\approx 2{,}5$."],
+           ["Chữ số ngay sau hàng làm tròn bằng 5 thì làm tròn lên hay xuống?","Theo quy ước trong sách: chữ số đó lớn hơn hoặc bằng 5 thì tăng chữ số hàng làm tròn lên 1."]],
+  quiz:[["Làm tròn 5,68 tới hàng phần mười được:",["5,6","5,7","6","5,68"],1,"Chữ số phần trăm là 8 ≥ 5 nên 5,68 ≈ 5,7."],
+        ["Ước lượng $49 \\cdot 21$ hợp lí nhất là:",["Khoảng 700","Khoảng 1000","Khoảng 1400","Khoảng 200"],1,"$49 \\approx 50$, $21 \\approx 20$ nên tích khoảng $50 \\cdot 20 = 1000$ (đúng là 1029)."]]},
+{ id:31, ch:7, title:"Một số bài toán về tỉ số và tỉ số phần trăm",
+  goal:"Tính tỉ số của hai số, tỉ số phần trăm; tìm giá trị phần trăm của một số và tìm một số khi biết giá trị phần trăm của nó.",
+  key:"Tỉ số phần trăm của $a$ so với $b$: $\\dfrac{a}{b} \\cdot 100\\%$ &nbsp;·&nbsp; $p\\%$ của $a$ là $a \\cdot \\dfrac{p}{100}$",
+  explore:[["Một lớp 40 bạn có 24 bạn nữ. Tỉ số phần trăm bạn nữ là bao nhiêu?","$\\dfrac{24}{40} \\cdot 100\\% = 60\\%$. Thanh phần trăm tô 60 trên 100 phần."],
+           ["Giảm giá 20% một món 500 nghìn đồng: số tiền được giảm và giá phải trả?","Giảm $500 \\cdot 20\\% = 100$ nghìn, phải trả 400 nghìn đồng."]],
+  quiz:[["Tỉ số phần trăm của 15 so với 60 là:",["15%","25%","40%","60%"],1,"$\\dfrac{15}{60} \\cdot 100\\% = 25\\%$."],
+        ["30% của 200 bằng:",["30","50","60","90"],2,"$200 \\cdot \\dfrac{30}{100} = 60$."]]},
+{ id:32, ch:8, title:"Điểm và đường thẳng",
+  goal:"Nhận biết điểm thuộc hay không thuộc đường thẳng, ba điểm thẳng hàng; qua hai điểm phân biệt có một và chỉ một đường thẳng.",
+  key:"$A \\in d$, $B \\in d$ &nbsp;·&nbsp; $C \\notin d$ &nbsp;·&nbsp; Qua hai điểm phân biệt có đúng một đường thẳng",
+  explore:[["Kéo điểm C lên đường thẳng AB rồi ra ngoài. Khi nào ba điểm A, B, C thẳng hàng?","Khi C thuộc đường thẳng AB. Bấm nút đặt C thẳng hàng để kiểm tra."],
+           ["Qua một điểm có bao nhiêu đường thẳng? Qua hai điểm phân biệt?","Qua một điểm có vô số đường thẳng; qua hai điểm phân biệt chỉ có một đường thẳng duy nhất."]],
+  quiz:[["Ba điểm thẳng hàng là ba điểm:",["Cùng thuộc một đường thẳng","Tạo thành tam giác","Cách đều nhau","Nằm trên một đoạn thẳng"],0,"Ba điểm thẳng hàng khi chúng cùng thuộc một đường thẳng."],
+        ["Qua hai điểm phân biệt vẽ được bao nhiêu đường thẳng?",["Không có","Một","Hai","Vô số"],1,"Có một và chỉ một đường thẳng đi qua hai điểm phân biệt."]]},
+{ id:33, ch:8, title:"Điểm nằm giữa hai điểm. Tia",
+  goal:"Nhận biết điểm nằm giữa hai điểm; nhận biết tia, gốc của tia, hai tia đối nhau và hai tia trùng nhau.",
+  key:"$M$ nằm giữa $A$ và $B \\Leftrightarrow AM + MB = AB$ &nbsp;·&nbsp; Tia $AB$: gốc $A$, đi qua $B$",
+  explore:[["Kéo M dọc theo đoạn AB rồi kéo ra ngoài. Khi nào M nằm giữa A và B?","Khi M thuộc đoạn AB và khác hai đầu mút; khi đó $AM + MB = AB$."],
+           ["Tia AB và tia BA có giống nhau không? Vì sao?","Không: tia AB có gốc A, tia BA có gốc B, hai tia hướng ngược nhau."]],
+  quiz:[["Điểm M nằm giữa hai điểm A và B thì:",["$AM + MB = AB$","$AM = MB$","$AM + AB = MB$","$M$ là trung điểm của AB"],0,"Nằm giữa chỉ cho $AM + MB = AB$; trung điểm còn cần $AM = MB$."],
+        ["Hai tia đối nhau là hai tia:",["Có chung gốc và tạo thành một đường thẳng","Cùng hướng","Không có điểm chung","Có hai gốc khác nhau"],0,"Hai tia đối nhau chung gốc và hợp thành một đường thẳng."]]},
+{ id:34, ch:8, title:"Đoạn thẳng. Độ dài đoạn thẳng",
+  goal:"Đo độ dài đoạn thẳng bằng thước, so sánh hai đoạn thẳng; dùng hệ thức cộng đoạn thẳng khi một điểm nằm giữa hai điểm.",
+  key:"$M$ nằm giữa $A$ và $B \\Rightarrow AM + MB = AB$",
+  explore:[["Kéo hai đầu A, B để đoạn dài 6 cm. Thước đo cho biết điều gì?","Độ dài đoạn thẳng là khoảng cách giữa hai đầu mút, đo bằng cm trên thước."],
+           ["Đặt M ở vị trí bất kì trên đoạn AB. Tổng AM + MB có đổi không?","Không đổi, luôn bằng AB vì M nằm giữa A và B."]],
+  quiz:[["Cho M nằm giữa A và B, $AM = 3$ cm, $MB = 4$ cm. Độ dài AB là:",["1 cm","7 cm","12 cm","3,5 cm"],1,"$AB = AM + MB = 3 + 4 = 7$ cm."],
+        ["Đoạn thẳng AB khác đường thẳng AB ở chỗ:",["Đoạn thẳng bị giới hạn bởi hai đầu mút","Đoạn thẳng dài hơn","Đoạn thẳng không có độ dài","Đoạn thẳng cong"],0,"Đoạn thẳng gồm hai điểm A, B và mọi điểm nằm giữa chúng."]]},
+{ id:35, ch:8, title:"Trung điểm của đoạn thẳng",
+  goal:"Nhận biết trung điểm của đoạn thẳng: điểm nằm giữa và cách đều hai đầu mút; tính độ dài mỗi nửa đoạn.",
+  key:"$M$ là trung điểm của $AB \\Leftrightarrow MA = MB = \\dfrac{AB}{2}$",
+  explore:[["Kéo A, B ra xa nhau. Trung điểm M di chuyển thế nào, hai nửa đoạn còn bằng nhau không?","M luôn ở chính giữa: $MA = MB = \\dfrac{AB}{2}$, hai dấu gạch bằng nhau trên hình."],
+           ["Một điểm nằm giữa A và B nhưng không cách đều hai đầu có phải trung điểm không?","Không. Trung điểm cần cả hai điều kiện: nằm giữa và cách đều hai đầu mút."]],
+  quiz:[["M là trung điểm của AB, $AB = 10$ cm. Độ dài MA là:",["10 cm","5 cm","2,5 cm","20 cm"],1,"$MA = \\dfrac{AB}{2} = 5$ cm."],
+        ["Điểm nào là trung điểm của đoạn thẳng?",["Điểm nằm giữa và cách đều hai đầu","Điểm bất kì trên đoạn","Một đầu mút","Điểm nằm ngoài đoạn"],0,"Đúng định nghĩa trung điểm của đoạn thẳng."]]},
+{ id:36, ch:8, title:"Góc",
+  goal:"Nhận biết góc, đỉnh và hai cạnh của góc; phân loại góc nhọn, góc vuông, góc tù, góc bẹt.",
+  key:"Góc nhọn $< 90^\\circ$ · Góc vuông $= 90^\\circ$ · Góc tù $90^\\circ < $ góc $< 180^\\circ$ · Góc bẹt $= 180^\\circ$",
+  explore:[["Kéo hai tia để tạo góc vuông. Dấu hiệu nào trên hình cho biết góc vuông?","Ô vuông nhỏ ở đỉnh và số đo đúng $90^\\circ$."],
+           ["Mở góc rộng dần qua 90° tới 180°. Góc đổi loại ở những mốc nào?","Dưới 90° là góc nhọn, đúng 90° góc vuông, trên 90° và dưới 180° góc tù, đúng 180° góc bẹt."]],
+  quiz:[["Góc có số đo 135° là:",["Góc nhọn","Góc vuông","Góc tù","Góc bẹt"],2,"$90^\\circ < 135^\\circ < 180^\\circ$ nên là góc tù."],
+        ["Góc bẹt có số đo là:",["90°","180°","360°","45°"],1,"Hai cạnh của góc bẹt là hai tia đối nhau, số đo 180°."]]},
+{ id:37, ch:8, title:"Số đo góc",
+  goal:"Đo góc bằng thước đo góc, đọc đúng thang đo; so sánh hai góc qua số đo.",
+  key:"Mỗi góc có một số đo; góc bẹt $180^\\circ$; hai góc bằng nhau khi số đo bằng nhau",
+  explore:[["Kéo tia tới vạch 60°. Đọc số đo trên thước thế nào cho đúng thang?","Đặt tâm thước trùng đỉnh, một cạnh trùng vạch 0°, đọc vạch mà cạnh còn lại đi qua theo cùng thang."],
+           ["Góc 60° và góc 120° cộng lại bằng góc gì?","$60^\\circ + 120^\\circ = 180^\\circ$, bằng góc bẹt; hai góc như vậy gọi là bù nhau."]],
+  quiz:[["Số đo của góc vuông là:",["45°","90°","180°","60°"],1,"Góc vuông có số đo 90°."],
+        ["Góc nào lớn hơn: 75° hay 105°?",["75°","105°","Bằng nhau","Không so sánh được"],1,"105° > 90° là góc tù, lớn hơn góc nhọn 75°."]]},
+{ id:38, ch:9, title:"Dữ liệu và thu thập dữ liệu",
+  goal:"Phân biệt dữ liệu số và dữ liệu không phải số; thu thập dữ liệu bằng khảo sát, lập bảng kiểm đếm.",
+  key:"Dữ liệu số: số liệu đo, đếm được · Dữ liệu không phải số: tên, loại, mức độ",
+  explore:[["Khảo sát môn học yêu thích của lớp: bấm cộng cho từng môn. Dữ liệu thu được thuộc loại nào?","Tên môn học là dữ liệu không phải số; số bạn chọn mỗi môn là dữ liệu số thu được khi kiểm đếm."],
+           ["Muốn biết chiều cao của học sinh trong lớp, em thu thập bằng cách nào?","Đo trực tiếp bằng thước, hoặc hỏi từng bạn; ghi lại thành dãy số liệu kèm đơn vị cm."]],
+  quiz:[["Dữ liệu nào là dữ liệu số?",["Màu áo yêu thích","Số học sinh của lớp","Tên các bạn trong tổ","Môn học yêu thích"],1,"Số học sinh là số liệu đếm được nên là dữ liệu số."],
+        ["Bảng kiểm đếm dùng để:",["Ghi lại số lần xuất hiện của mỗi loại dữ liệu","Vẽ hình học","Tính diện tích","Đo góc"],0,"Bảng kiểm đếm (tally) ghi số lần xuất hiện bằng vạch đếm."]]},
+{ id:39, ch:9, title:"Bảng thống kê và biểu đồ tranh",
+  goal:"Đọc và vẽ biểu đồ tranh; hiểu mỗi biểu tượng biểu diễn bao nhiêu đơn vị và chọn tỉ lệ phù hợp.",
+  key:"Mỗi biểu tượng $\\star$ biểu diễn một số lượng nhất định, ghi ở chú thích của biểu đồ",
+  explore:[["Đổi tỉ lệ mỗi biểu tượng từ 1 sang 5. Số biểu tượng trên mỗi hàng thay đổi thế nào?","Số biểu tượng giảm đi 5 lần; dữ liệu không đổi, chỉ cách biểu diễn gọn hơn."],
+           ["Hàng có 3 biểu tượng rưỡi, mỗi biểu tượng là 10 đơn vị. Giá trị là bao nhiêu?","$3{,}5 \\cdot 10 = 35$ đơn vị."]],
+  quiz:[["Biểu đồ tranh có mỗi biểu tượng là 5 học sinh. Hàng có 4 biểu tượng nghĩa là:",["4 học sinh","9 học sinh","20 học sinh","45 học sinh"],2,"$4 \\cdot 5 = 20$ học sinh."],
+        ["Bảng thống kê cho biết:",["Số liệu của từng đối tượng được thống kê","Hình dạng của dữ liệu","Đáp án bài toán","Tên người thu thập"],0,"Bảng thống kê trình bày số liệu theo từng đối tượng, tiêu chí."]]},
+{ id:40, ch:9, title:"Biểu đồ cột",
+  goal:"Đọc và vẽ biểu đồ cột: trục, thang chia, chiều cao cột biểu diễn số liệu; so sánh các cột.",
+  key:"Chiều cao của cột tỉ lệ với số liệu; cột cao nhất ứng với giá trị lớn nhất",
+  explore:[["Tăng số liệu một tháng lên gấp đôi. Chiều cao cột thay đổi thế nào?","Cột cao gấp đôi vì chiều cao tỉ lệ thuận với số liệu trên cùng thang chia."],
+           ["Vì sao thang chia trên trục đứng nên bắt đầu từ 0?","Để chiều cao cột phản ánh đúng tỉ lệ số liệu, tránh gây hiểu lầm khi so sánh."]],
+  quiz:[["Trong biểu đồ cột, cột cao nhất cho biết:",["Giá trị lớn nhất","Giá trị nhỏ nhất","Giá trị trung bình","Tổng các giá trị"],0,"Chiều cao cột tỉ lệ với số liệu nên cột cao nhất là giá trị lớn nhất."],
+        ["Trục đứng của biểu đồ cột thường ghi:",["Tên đối tượng","Số liệu theo thang chia","Ngày tháng","Tên người vẽ"],1,"Trục đứng ghi số liệu, trục ngang ghi các đối tượng."]]},
+{ id:41, ch:9, title:"Biểu đồ cột kép",
+  goal:"Đọc và vẽ biểu đồ cột kép để so sánh hai nhóm dữ liệu trên cùng một biểu đồ.",
+  key:"Mỗi đối tượng có hai cột cạnh nhau, phân biệt bằng màu và chú thích",
+  explore:[["So sánh hai cột của cùng một lớp: cột nào cao hơn nghĩa là gì?","Nhóm tương ứng có số liệu lớn hơn; chú thích cho biết mỗi màu là nhóm nào."],
+           ["Biểu đồ cột kép hơn biểu đồ cột thường ở điểm nào?","So sánh trực tiếp hai nhóm dữ liệu (ví dụ nam và nữ) cho từng đối tượng trên cùng thang."]],
+  quiz:[["Biểu đồ cột kép dùng để:",["So sánh hai nhóm dữ liệu","Vẽ một nhóm dữ liệu","Đo góc","Tính chu vi"],0,"Hai cột cạnh nhau giúp so sánh hai nhóm cho mỗi đối tượng."],
+        ["Chú thích trong biểu đồ cột kép cho biết:",["Mỗi màu cột thuộc nhóm nào","Tổng số liệu","Tên bài học","Thang chia"],0,"Chú thích giải thích ý nghĩa của từng màu cột."]]},
+{ id:42, ch:9, title:"Kết quả có thể và sự kiện trong trò chơi, thí nghiệm",
+  goal:"Liệt kê các kết quả có thể của một trò chơi, thí nghiệm; nhận biết sự kiện và các kết quả thuận lợi cho sự kiện.",
+  key:"Tung đồng xu: 2 kết quả có thể · Gieo xúc xắc: 6 kết quả có thể là 1, 2, 3, 4, 5, 6",
+  explore:[["Gieo xúc xắc: sự kiện “mặt xuất hiện là số chẵn” có những kết quả thuận lợi nào?","Ba kết quả thuận lợi: 2, 4, 6 trong tổng số 6 kết quả có thể."],
+           ["Tung đồng xu, sự kiện “mặt sấp” chắc chắn xảy ra không? Vì sao?","Không chắc chắn: còn khả năng xuất hiện mặt ngửa. Đây là sự kiện ngẫu nhiên."]],
+  quiz:[["Gieo một con xúc xắc, số kết quả có thể là:",["2","4","6","12"],2,"Các mặt 1, 2, 3, 4, 5, 6: có 6 kết quả có thể."],
+        ["Sự kiện “gieo được mặt 7 chấm” là:",["Chắc chắn xảy ra","Không thể xảy ra","Ngẫu nhiên","Luôn xảy ra"],1,"Xúc xắc chỉ có các mặt 1 đến 6 nên mặt 7 không thể xuất hiện."]]},
+{ id:43, ch:9, title:"Xác suất thực nghiệm",
+  goal:"Tính xác suất thực nghiệm của một sự kiện qua nhiều lần thử; thấy tần suất ổn định dần quanh một giá trị khi số lần thử lớn.",
+  key:"Xác suất thực nghiệm $= \\dfrac{\\text{Số lần sự kiện xảy ra}}{\\text{Tổng số lần thử}}$",
+  explore:[["Tung đồng xu 10 lần rồi 1000 lần. Xác suất thực nghiệm của mặt sấp tiến gần số nào?","Tiến gần $\\dfrac{1}{2}$: số lần thử càng nhiều, tần suất càng ổn định quanh 0,5."],
+           ["Tung 10 lần được 7 lần sấp có nghĩa đồng xu lệch không?","Chưa kết luận được: với ít lần thử, tần suất dao động mạnh. Cần thử nhiều lần hơn."]],
+  quiz:[["Tung đồng xu 50 lần, mặt ngửa xuất hiện 23 lần. Xác suất thực nghiệm của mặt ngửa là:",["$\\dfrac{23}{50}$","$\\dfrac{27}{50}$","$\\dfrac{23}{27}$","$\\dfrac{1}{2}$"],0,"Xác suất thực nghiệm bằng số lần xuất hiện chia tổng số lần tung: $\\dfrac{23}{50}$."],
+        ["Khi số lần thử càng lớn, xác suất thực nghiệm:",["Càng dao động mạnh","Càng ổn định quanh một giá trị","Luôn bằng 0","Luôn bằng 1"],1,"Đó là tính ổn định của tần suất khi thử nhiều lần."]]}
+];
+
+
+/* ================= TRỢ GIÚP VẼ SVG ================= */
+const INK = "var(--ink)", MUT = "var(--muted)", LINE = "var(--line)", PANEL = "var(--panel)";
+const svgWrap = (inner, h = 340) => `<svg viewBox="0 0 720 ${h}" role="img" aria-label="Mô hình tương tác">${inner}</svg>`;
+const txt = (x, y, s, size = 17, fill = INK, anchor = "middle", weight = 600, italic = false) =>
+  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" font-weight="${weight}" ${italic ? 'font-style="italic" font-family="Times New Roman,serif"' : ""}>${s}</text>`;
+const ptLabel = (x, y, s) => txt(x, y, s, 21, INK, "middle", 700, true);
+const dot = (x, y, r = 7, fill = "#e11d48") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="2"/>`;
+const dragDot = (x, y, key, fill = "#e11d48") =>
+  `<circle class="drag" data-drag="${key}" cx="${x}" cy="${y}" r="17" fill="${fill}" fill-opacity="0.18"/>
+   <circle class="drag" data-drag="${key}" cx="${x}" cy="${y}" r="8" fill="${fill}" stroke="#fff" stroke-width="2.5"/>`;
+
+/* Thanh phân số: chia den phần, tô num phần (num có thể > den hoặc âm) */
+function fracBar(x, y, w, num, den, color, label) {
+  const rows = Math.max(1, Math.ceil(Math.abs(num) / den));
+  const rh = 34; let s = "", left = Math.abs(num);
+  for (let r = 0; r < rows; r++) {
+    const yy = y + r * (rh + 6), cw = w / den;
+    for (let i = 0; i < den; i++) {
+      const filled = left > 0; if (filled) left--;
+      s += `<rect x="${x + i * cw}" y="${yy}" width="${cw}" height="${rh}" fill="${filled ? color : PANEL}" fill-opacity="${filled ? 0.85 : 1}" stroke="${MUT}" stroke-width="1.2"/>`;
+    }
+  }
+  if (label) s += txt(x + w + 16, y + rh / 2 + 6, label, 19, INK, "start", 700);
+  return { svg: s, h: rows * (rh + 6) };
+}
+function axis(x, y, w, min, max, step, fmtTick) {
+  let s = `<line x1="${x - 14}" y1="${y}" x2="${x + w + 22}" y2="${y}" stroke="${INK}" stroke-width="2"/>
+    <path d="M ${x + w + 22} ${y} l -11 -5 v 10 z" fill="${INK}"/>`;
+  for (let v = min; v <= max + 1e-9; v += step) {
+    const px = x + (v - min) / (max - min) * w;
+    s += `<line x1="${px}" y1="${y - 6}" x2="${px}" y2="${y + 6}" stroke="${INK}" stroke-width="1.6"/>` +
+      txt(px, y + 26, fmtTick ? fmtTick(v) : fmt(v, 1), 15, MUT);
+  }
+  return s;
+}
+const posOn = (x, w, min, max, v) => x + (v - min) / (max - min) * w;
+function barChart(items, color, opts = {}) {
+  const W = 720, H = opts.h || 360, base = H - 56, top = 34, x0 = 70, x1 = 690;
+  const maxV = Math.max(10, ...items.flatMap(i => i.values)) * 1.15;
+  const step = maxV > 60 ? 20 : maxV > 30 ? 10 : 5;
+  let s = "";
+  for (let v = 0; v <= maxV; v += step) {
+    const y = base - v / maxV * (base - top);
+    s += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${LINE}" stroke-width="1"/>` + txt(x0 - 10, y + 5, v, 14, MUT, "end");
+  }
+  s += `<line x1="${x0}" y1="${top - 8}" x2="${x0}" y2="${base}" stroke="${INK}" stroke-width="2"/>
+        <line x1="${x0}" y1="${base}" x2="${x1}" y2="${base}" stroke="${INK}" stroke-width="2"/>`;
+  const slot = (x1 - x0) / items.length;
+  items.forEach((it, i) => {
+    const n = it.values.length, bw = Math.min(56, slot / (n + 0.7));
+    const startX = x0 + i * slot + (slot - bw * n - 6 * (n - 1)) / 2;
+    it.values.forEach((v, j) => {
+      const h = v / maxV * (base - top), bx = startX + j * (bw + 6);
+      const c = Array.isArray(color) ? color[j] : color;
+      s += `<rect x="${bx}" y="${base - h}" width="${bw}" height="${h}" rx="5" fill="${c}" fill-opacity="0.88"/>` +
+        txt(bx + bw / 2, base - h - 8, v, 16, INK, "middle", 800);
+    });
+    s += txt(x0 + i * slot + slot / 2, base + 26, it.label, 16, INK, "middle", 700);
+  });
+  if (opts.unit) s += txt(x0 + 4, 22, opts.unit, 15, MUT, "start", 600);
+  return svgWrap(s, H);
+}
+const tally = n => { let s = ""; const g = Math.floor(n / 5), r = n % 5;
+  for (let i = 0; i < g; i++) s += "𝍸 "; return (s + "|".repeat(r)).trim() || "—"; };
+
+/* ================= MÔ PHỎNG TỪNG BÀI =================
+   controls: slider {k,label,min,max,step,val,dec,unit} · select {k,label,type,options,val} · button {type,label,act}
+   draw(S) -> {stage, read} ; actions: {act(S)} ; init(): trạng thái phụ */
+const SIMS = {};
+
+/* ---- Bài 23 ---- */
+SIMS[23] = {
+  controls: [
+    { k: "a", label: "Tử số a", min: -12, max: 12, step: 1, val: 1 },
+    { k: "b", label: "Mẫu số b (khác 0)", min: 1, max: 12, step: 1, val: 2 },
+    { k: "m", label: "Nhân cả tử và mẫu với m", min: 1, max: 6, step: 1, val: 2 }
+  ],
+  draw(S) {
+    const c = CH(6).hex, b1 = fracBar(70, 60, 430, S.a, S.b, c, `${sgn(S.a)}/${S.b}`);
+    const b2 = fracBar(70, 60 + b1.h + 44, 430, S.a * S.m, S.b * S.m, "#f59e0b", `${sgn(S.a * S.m)}/${S.b * S.m}`);
+    const [ra, rb] = simp(S.a, S.b);
+    const stage = svgWrap(
+      txt(70, 34, "Phân số ban đầu", 16, MUT, "start", 700) + b1.svg +
+      txt(70, 60 + b1.h + 26, `Nhân cả tử và mẫu với ${S.m}`, 16, MUT, "start", 700) + b2.svg, 60 + b1.h + 44 + b2.h + 26);
+    const read = `<p class="big">${FR(sgn(S.a), S.b)} = ${FR(sgn(S.a * S.m), S.b * S.m)}${S.a === 0 ? " = 0" : ""}</p>
+      <p>Nhân chéo kiểm tra: ${sgn(S.a)} · ${S.b * S.m} = <b>${sgn(S.a * S.b * S.m)}</b> và ${S.b} · ${sgn(S.a * S.m)} = <b>${sgn(S.a * S.b * S.m)}</b> — hai tích bằng nhau nên hai phân số bằng nhau.</p>
+      <p>Rút gọn tối giản: ${FR(sgn(S.a), S.b)} = <b>${rb === 1 ? sgn(ra) : FR(sgn(ra), rb)}</b>${gcd(S.a, S.b) > 1 ? ` (chia cả tử và mẫu cho ${gcd(S.a, S.b)})` : " (đã tối giản)"}. Giá trị thập phân: <b>${fmt(S.a / S.b, 3)}</b>.</p>`;
+    return { stage, read };
+  }
+};
+
+/* ---- Bài 24 ---- */
+SIMS[24] = {
+  controls: [
+    { k: "a", label: "Tử số phân số thứ nhất", min: 0, max: 15, step: 1, val: 3 },
+    { k: "b", label: "Mẫu số phân số thứ nhất", min: 1, max: 12, step: 1, val: 4 },
+    { k: "c", label: "Tử số phân số thứ hai", min: 0, max: 15, step: 1, val: 5 },
+    { k: "d", label: "Mẫu số phân số thứ hai", min: 1, max: 12, step: 1, val: 6 }
+  ],
+  draw(S) {
+    const v1 = S.a / S.b, v2 = S.c / S.d, cmp = S.a * S.d - S.c * S.b;
+    const sign = cmp > 0 ? "&gt;" : cmp < 0 ? "&lt;" : "=";
+    const b1 = fracBar(70, 52, 430, S.a, S.b, CH(6).hex, `${S.a}/${S.b} = ${fmt(v1, 3)}`);
+    const b2 = fracBar(70, 52 + b1.h + 40, 430, S.c, S.d, "#f59e0b", `${S.c}/${S.d} = ${fmt(v2, 3)}`);
+    const ay = 52 + b1.h + 40 + b2.h + 52, maxA = Math.max(2, Math.ceil(Math.max(v1, v2)));
+    let stage = txt(70, 30, "Hai thanh phân số (cùng độ dài đơn vị)", 16, MUT, "start", 700) + b1.svg + b2.svg;
+    stage += axis(70, ay, 560, 0, maxA, maxA > 2 ? 1 : 0.5, v => fmt(v, 1));
+    stage += dot(posOn(70, 560, 0, maxA, Math.min(v1, maxA)), ay, 8, CH(6).hex) + txt(posOn(70, 560, 0, maxA, Math.min(v1, maxA)), ay - 16, `${S.a}/${S.b}`, 16, CH(6).hex, "middle", 800);
+    stage += dot(posOn(70, 560, 0, maxA, Math.min(v2, maxA)), ay, 8, "#d97706") + txt(posOn(70, 560, 0, maxA, Math.min(v2, maxA)), ay + 48, `${S.c}/${S.d}`, 16, "#d97706", "middle", 800);
+    const mixed = (a, b) => a > b && a % b !== 0 ? `${Math.floor(a / b)} ${a % b}/${b}` : a % b === 0 ? `${a / b}` : `${a}/${b} (nhỏ hơn 1)`;
+    const read = `<p class="big">${FR(S.a, S.b)} ${sign} ${FR(S.c, S.d)}</p>
+      <p>Nhân chéo: ${S.a} · ${S.d} = <b>${S.a * S.d}</b> ${cmp > 0 ? "&gt;" : cmp < 0 ? "&lt;" : "="} ${S.c} · ${S.b} = <b>${S.c * S.b}</b>.</p>
+      <p>Quy đồng mẫu ${lcm(S.b, S.d)}: ${FR(S.a, S.b)} = ${FR(S.a * lcm(S.b, S.d) / S.b, lcm(S.b, S.d))}, ${FR(S.c, S.d)} = ${FR(S.c * lcm(S.b, S.d) / S.d, lcm(S.b, S.d))}.</p>
+      <p>Viết dưới dạng hỗn số: ${FR(S.a, S.b)} = <b>${mixed(S.a, S.b)}</b> · ${FR(S.c, S.d)} = <b>${mixed(S.c, S.d)}</b>.</p>`;
+    return { stage: svgWrap(stage, ay + 70), read };
+  }
+};
+
+/* ---- Bài 25 ---- */
+SIMS[25] = {
+  controls: [
+    { k: "a", label: "Tử số thứ nhất", min: 0, max: 12, step: 1, val: 1 },
+    { k: "b", label: "Mẫu số thứ nhất", min: 1, max: 12, step: 1, val: 2 },
+    { k: "op", label: "Phép tính", type: "select", options: [["+", "Cộng (+)"], ["-", "Trừ (−)"]], val: "+" },
+    { k: "c", label: "Tử số thứ hai", min: 0, max: 12, step: 1, val: 1 },
+    { k: "d", label: "Mẫu số thứ hai", min: 1, max: 12, step: 1, val: 3 }
+  ],
+  draw(S) {
+    const L = lcm(S.b, S.d), a2 = S.a * L / S.b, c2 = S.c * L / S.d;
+    const res = S.op === "+" ? a2 + c2 : a2 - c2, [ra, rb] = simp(res, L);
+    const b1 = fracBar(70, 52, 430, a2, L, CH(6).hex, `${a2}/${L}`);
+    const b2 = fracBar(70, 52 + b1.h + 40, 430, c2, L, "#f59e0b", `${S.op === "-" ? "−" : ""}${c2}/${L}`);
+    const b3 = fracBar(70, 52 + b1.h + 40 + b2.h + 46, 430, res, L, "#12805c", `${sgn(res)}/${L}`);
+    const stage = svgWrap(
+      txt(70, 30, `Bước 1 · Quy đồng mẫu ${L}`, 16, MUT, "start", 700) + b1.svg + b2.svg +
+      txt(70, 52 + b1.h + 40 + b2.h + 28, "Bước 2 · Cộng (trừ) các tử, giữ nguyên mẫu", 16, MUT, "start", 700) + b3.svg,
+      52 + b1.h + 40 + b2.h + 46 + b3.h + 24);
+    const read = `<p class="big">${FR(S.a, S.b)} ${S.op === "-" ? "−" : "+"} ${FR(S.c, S.d)} = ${FR(a2, L)} ${S.op === "-" ? "−" : "+"} ${FR(c2, L)} = ${FR(sgn(res), L)}${rb !== L || ra !== res ? " = " + (rb === 1 ? `<b>${sgn(ra)}</b>` : FR(sgn(ra), rb)) : ""}</p>
+      <p>${S.op === "-" ? `Trừ là cộng với số đối: ${FR(S.a, S.b)} + ${FR("−" + S.c, S.d)}.` : "Cùng mẫu rồi thì chỉ cộng các tử số."} Kết quả thập phân: <b>${fmt(res / L, 3)}</b>.</p>`;
+    return { stage, read };
+  }
+};
+
+/* ---- Bài 26 ---- */
+SIMS[26] = {
+  controls: [
+    { k: "a", label: "Tử số thứ nhất", min: 0, max: 9, step: 1, val: 2 },
+    { k: "b", label: "Mẫu số thứ nhất", min: 1, max: 9, step: 1, val: 3 },
+    { k: "op", label: "Phép tính", type: "select", options: [["x", "Nhân (×)"], [":", "Chia (:)"]], val: "x" },
+    { k: "c", label: "Tử số thứ hai", min: 1, max: 9, step: 1, val: 3 },
+    { k: "d", label: "Mẫu số thứ hai", min: 1, max: 9, step: 1, val: 4 }
+  ],
+  draw(S) {
+    let stage, read;
+    if (S.op === "x") {
+      const x = 110, y = 56, w = 500, h = 250, cw = w / S.d, chh = h / S.b;
+      let g = txt(70, 32, `Hình chữ nhật đơn vị: chia ${S.b} hàng × ${S.d} cột = ${S.b * S.d} ô`, 16, MUT, "start", 700);
+      for (let r = 0; r < S.b; r++) for (let col = 0; col < S.d; col++) {
+        const inA = r < S.a, inC = col < S.c;
+        const fill = inA && inC ? "#12805c" : inA ? CH(6).hex : inC ? "#f59e0b" : PANEL;
+        g += `<rect x="${x + col * cw}" y="${y + r * chh}" width="${cw}" height="${chh}" fill="${fill}" fill-opacity="${inA || inC ? 0.55 : 1}" stroke="${MUT}" stroke-width="1.2"/>`;
+      }
+      g += txt(x + w / 2, y + h + 34, `Phần giao (xanh đậm): ${S.a} × ${S.c} = ${S.a * S.c} ô trên ${S.b * S.d} ô`, 17, INK, "middle", 700);
+      stage = svgWrap(g, y + h + 56);
+      const [ra, rb] = simp(S.a * S.c, S.b * S.d);
+      read = `<p class="big">${FR(S.a, S.b)} × ${FR(S.c, S.d)} = ${FR(`${S.a}·${S.c}`, `${S.b}·${S.d}`)} = ${FR(S.a * S.c, S.b * S.d)}${rb !== S.b * S.d ? " = " + (rb === 1 ? ra : FR(ra, rb)) : ""}</p>
+        <p>Nhân tử với tử, mẫu với mẫu. Giá trị thập phân: <b>${fmt(S.a * S.c / (S.b * S.d), 3)}</b>.</p>`;
+    } else {
+      const b1 = fracBar(70, 60, 430, S.a, S.b, CH(6).hex, `${S.a}/${S.b}`);
+      const unit = S.c / S.d, count = (S.a / S.b) / unit;
+      let marks = "";
+      for (let i = 1; i * unit <= S.a / S.b + 1e-9 && i <= 12; i++) {
+        const px = 70 + Math.min(i * unit, 1) * 430;
+        marks += `<line x1="${px}" y1="48" x2="${px}" y2="106" stroke="#c22a5a" stroke-width="3"/>` + txt(px, 130, `${i} lần`, 14, "#c22a5a", "middle", 700);
+      }
+      stage = svgWrap(txt(70, 32, `Trong ${S.a}/${S.b} chứa bao nhiêu lần ${S.c}/${S.d}? (vạch đỏ = mỗi lần ${S.c}/${S.d})`, 16, MUT, "start", 700) + b1.svg + marks, 170);
+      const [ra, rb] = simp(S.a * S.d, S.b * S.c);
+      read = `<p class="big">${FR(S.a, S.b)} : ${FR(S.c, S.d)} = ${FR(S.a, S.b)} × ${FR(S.d, S.c)} = ${FR(S.a * S.d, S.b * S.c)}${rb !== S.b * S.c ? " = " + (rb === 1 ? ra : FR(ra, rb)) : ""}</p>
+        <p>Chia cho một phân số là nhân với phân số nghịch đảo ${FR(S.d, S.c)}. Kết quả ≈ <b>${fmt(count, 3)}</b> lần.</p>`;
+    }
+    return { stage, read };
+  }
+};
+
+/* ---- Bài 27 ---- */
+SIMS[27] = {
+  controls: [
+    { k: "mode", label: "Dạng bài toán", type: "select", options: [["of", "Tìm giá trị phân số của một số"], ["find", "Tìm một số khi biết giá trị phân số của nó"]], val: "of" },
+    { k: "m", label: "Tử số m", min: 1, max: 9, step: 1, val: 3 },
+    { k: "n", label: "Mẫu số n", min: 2, max: 10, step: 1, val: 5 },
+    { k: "A", label: "Số cho trước", min: 5, max: 120, step: 1, val: 40 }
+  ],
+  draw(S) {
+    const m = Math.min(S.m, S.n);
+    const bar = fracBar(70, 84, 500, m, S.n, CH(6).hex, `${m}/${S.n}`);
+    let stage = txt(70, 40, S.mode === "of" ? `Thanh mô hình của số ${S.A}: chia ${S.n} phần bằng nhau, lấy ${m} phần` : `Biết ${m}/${S.n} của số cần tìm là ${S.A}`, 17, MUT, "start", 700);
+    stage += bar.svg;
+    const each = S.mode === "of" ? S.A / S.n : S.A / m;
+    for (let i = 0; i < S.n; i++) stage += txt(70 + (i + 0.5) * 500 / S.n, 150, fmt(each, 1), 15, i < m ? CH(6).hex : MUT, "middle", 700);
+    stage += txt(320, 192, S.mode === "of" ? `Mỗi phần: ${S.A} : ${S.n} = ${fmt(each, 2)}` : `Mỗi phần: ${S.A} : ${m} = ${fmt(each, 2)} · Cả thanh ${S.n} phần`, 16, INK, "middle", 600);
+    const res = S.mode === "of" ? S.A * m / S.n : S.A * S.n / m;
+    const read = S.mode === "of"
+      ? `<p class="big">${FR(m, S.n)} của ${S.A} là ${S.A} · ${FR(m, S.n)} = <b>${fmt(res, 2)}</b></p><p>Muốn tìm giá trị phân số của một số, ta nhân số đó với phân số.</p>`
+      : `<p class="big">Số cần tìm là ${S.A} : ${FR(m, S.n)} = ${S.A} · ${FR(S.n, m)} = <b>${fmt(res, 2)}</b></p><p>Kiểm tra lại: ${FR(m, S.n)} của ${fmt(res, 2)} bằng ${fmt(res * m / S.n, 2)} — đúng số đã cho.</p>`;
+    return { stage: svgWrap(stage, 220), read };
+  }
+};
+
+/* ---- Bài 28 ---- */
+SIMS[28] = {
+  controls: [{ k: "x", label: "Số thập phân x", min: -3, max: 3, step: 0.01, val: 2.47, dec: 2 }],
+  draw(S) {
+    const x = S.x, ax = Math.abs(x);
+    const whole = Math.floor(ax), tenth = Math.floor(ax * 10) % 10, hund = Math.round(ax * 100) % 10;
+    const boxes = [["Hàng đơn vị", whole, CH(7).hex], ["Hàng phần mười", tenth, "#0e7c86"], ["Hàng phần trăm", hund, "#6d4fc2"]];
+    let g = txt(360, 38, `x = ${fmtF(x, 2)}`, 30, INK, "middle", 800);
+    boxes.forEach(([lab, dgt, c], i) => {
+      const bx = 150 + i * 150;
+      g += `<rect x="${bx}" y="62" width="120" height="86" rx="14" fill="${c}" fill-opacity="0.14" stroke="${c}" stroke-width="2"/>` +
+        txt(bx + 60, 118, dgt, 44, c, "middle", 800) + txt(bx + 60, 172, lab, 15, MUT, "middle", 700) +
+        txt(bx + 60, 196, "giá trị " + fmt([whole, tenth / 10, hund / 100][i], 2), 15, INK, "middle", 600);
+      if (i === 0) g += txt(bx + 135, 122, ",", 40, INK, "middle", 800);
+    });
+    if (x < 0) g += txt(112, 118, "−", 44, "#c22a5a", "middle", 800);
+    g += axis(80, 262, 560, -3, 3, 1, v => fmt(v, 0));
+    g += dot(posOn(80, 560, -3, 3, x), 262, 9, "#c22a5a") + txt(posOn(80, 560, -3, 3, x), 240, fmtF(x, 2), 17, "#c22a5a", "middle", 800);
+    g += dot(posOn(80, 560, -3, 3, -x), 262, 6, MUT) + txt(posOn(80, 560, -3, 3, -x), 306, "số đối " + fmtF(-x, 2), 14, MUT, "middle", 600);
+    const num = Math.round(x * 100), [ra, rb] = simp(num, 100);
+    const read = `<p class="big">${fmtF(x, 2)} = ${x < 0 ? "−" : ""}(${whole} + ${FR(tenth, 10)} + ${FR(hund, 100)}) = ${rb === 1 ? sgn(ra) : FR(sgn(ra), rb)}</p>
+      <p>Số đối của ${fmtF(x, 2)} là <b>${fmtF(-x, 2)}</b>; giá trị tuyệt đối |${fmtF(x, 2)}| = <b>${fmtF(ax, 2)}</b>. ${x > 0 ? "Số dương nằm bên phải số 0." : x < 0 ? "Số âm nằm bên trái số 0." : "Số 0 không là số dương cũng không là số âm."}</p>`;
+    return { stage: svgWrap(g, 330), read };
+  }
+};
+
+/* ---- Bài 29 ---- */
+SIMS[29] = {
+  controls: [
+    { k: "a", label: "Số thứ nhất", min: 0, max: 20, step: 0.25, val: 3.5, dec: 2 },
+    { k: "op", label: "Phép tính", type: "select", options: [["+", "Cộng (+)"], ["-", "Trừ (−)"], ["x", "Nhân (×)"], [":", "Chia (:)"]], val: "x" },
+    { k: "b", label: "Số thứ hai", min: 0.25, max: 10, step: 0.25, val: 0.4, dec: 2 }
+  ],
+  draw(S) {
+    const f2 = v => fmtF(v, 2);
+    let res, note, vert;
+    if (S.op === "+" || S.op === "-") {
+      res = S.op === "+" ? S.a + S.b : S.a - S.b;
+      vert = `  ${f2(S.a)}\n${S.op === "+" ? "+" : "−"} ${f2(S.b)}\n${"─".repeat(9)}\n  ${f2(res)}`;
+      note = "Đặt tính sao cho các dấu phẩy thẳng cột, các chữ số cùng hàng thẳng cột; cộng (trừ) như số tự nhiên rồi đặt dấu phẩy ở kết quả thẳng cột với dấu phẩy của các số đã cho.";
+    } else if (S.op === "x") {
+      res = S.a * S.b;
+      vert = `  ${f2(S.a)}\n× ${f2(S.b)}\n${"─".repeat(9)}\n  ${fmt(res, 4)}`;
+      note = `Nhân như số tự nhiên: ${Math.round(S.a * 100)} × ${Math.round(S.b * 100)} = ${Math.round(S.a * 100) * Math.round(S.b * 100)}, rồi đếm tổng số chữ số ở phần thập phân của hai thừa số để đặt dấu phẩy.`;
+    } else {
+      res = S.a / S.b;
+      vert = `${f2(S.a)} : ${f2(S.b)} = ${fmt(S.a * 100, 0)} : ${fmt(S.b * 100, 0)} = ${fmt(res, 4)}`;
+      note = "Chuyển dấu phẩy ở cả số bị chia và số chia sang phải cùng một số chữ số để số chia thành số tự nhiên, thương không đổi.";
+    }
+    const stage = `<div style="padding:18px 10px;text-align:center"><div class="mono">${esc(vert)}</div>
+      <p style="color:var(--muted);max-width:560px;margin:16px auto 4px">${note}</p></div>`;
+    const read = `<p class="big">${f2(S.a)} ${S.op === "x" ? "×" : S.op === "-" ? "−" : S.op} ${f2(S.b)} = ${fmt(res, 4)}</p>
+      <p>${S.op === "x" && S.b < 1 ? "Nhân với số nhỏ hơn 1 nên tích nhỏ hơn số thứ nhất." : S.op === ":" && S.b < 1 ? "Chia cho số nhỏ hơn 1 nên thương lớn hơn số bị chia." : "Kiểm tra lại bằng phép tính ngược để chắc chắn kết quả hợp lí."}</p>`;
+    return { stage, read };
+  }
+};
+
+/* ---- Bài 30 ---- */
+SIMS[30] = {
+  controls: [
+    { k: "x", label: "Số cần làm tròn", min: 0, max: 10, step: 0.001, val: 2.473, dec: 3 },
+    { k: "place", label: "Làm tròn tới hàng", type: "select", options: [["0", "Hàng đơn vị"], ["1", "Hàng phần mười"], ["2", "Hàng phần trăm"]], val: "1" },
+    { k: "p", label: "Ước lượng tích: thừa số thứ nhất", min: 11, max: 99, step: 1, val: 49 },
+    { k: "q", label: "Ước lượng tích: thừa số thứ hai", min: 11, max: 99, step: 1, val: 21 }
+  ],
+  draw(S) {
+    const d = +S.place, f = Math.pow(10, d), lo = Math.floor(S.x * f) / f, hi = lo + 1 / f;
+    const rounded = Math.round(S.x * f) / f, mid = (lo + hi) / 2;
+    const x0 = 90, w = 540, ay = 150;
+    let g = txt(70, 36, `Làm tròn ${fmtF(S.x, 3)} tới hàng ${["đơn vị", "phần mười", "phần trăm"][d]}`, 18, MUT, "start", 700);
+    g += axis(x0, ay, w, lo, hi, 1 / f, v => fmtF(v, d));
+    g += `<line x1="${posOn(x0, w, lo, hi, mid)}" y1="${ay - 34}" x2="${posOn(x0, w, lo, hi, mid)}" y2="${ay + 14}" stroke="${MUT}" stroke-dasharray="5 5" stroke-width="2"/>` +
+      txt(posOn(x0, w, lo, hi, mid), ay - 44, "điểm giữa " + fmtF(mid, d + 1), 14, MUT);
+    g += dot(posOn(x0, w, lo, hi, S.x), ay, 10, "#c22a5a") + txt(posOn(x0, w, lo, hi, S.x), ay - 66, fmtF(S.x, 3), 19, "#c22a5a", "middle", 800);
+    g += txt(360, ay + 84, `${fmtF(S.x, 3)} gần ${fmtF(rounded, d)} hơn nên ${fmtF(S.x, 3)} ≈ ${fmtF(rounded, d)}`, 19, INK, "middle", 800);
+    const rp = Math.round(S.p / 10) * 10, rq = Math.round(S.q / 10) * 10;
+    const read = `<p class="big">${fmtF(S.x, 3)} ≈ ${fmtF(rounded, d)}</p>
+      <p>Chữ số ngay sau hàng làm tròn ${S.x >= mid ? "lớn hơn hoặc bằng 5 nên làm tròn lên" : "nhỏ hơn 5 nên giữ nguyên chữ số hàng làm tròn"}.</p>
+      <p>Ước lượng tích: ${S.p} × ${S.q} ≈ ${rp} × ${rq} = <b>${rp * rq}</b> (kết quả đúng ${S.p * S.q}, sai lệch ${Math.abs(S.p * S.q - rp * rq)}).</p>`;
+    return { stage: svgWrap(g, 290), read };
+  }
+};
+
+/* ---- Bài 31 ---- */
+SIMS[31] = {
+  controls: [
+    { k: "mode", label: "Dạng bài toán", type: "select", options: [["pctof", "Tìm p% của một số"], ["ratio", "Tỉ số phần trăm của a so với b"], ["find", "Tìm một số khi biết p% của nó"]], val: "pctof" },
+    { k: "A", label: "Số a (số cho trước)", min: 10, max: 500, step: 5, val: 200 },
+    { k: "p", label: "Tỉ lệ p (%)", min: 1, max: 100, step: 1, val: 30, unit: "%" },
+    { k: "b", label: "Số b (dùng cho tỉ số)", min: 10, max: 500, step: 5, val: 250 }
+  ],
+  draw(S) {
+    const pct = S.mode === "ratio" ? Math.min(100, S.A / S.b * 100) : S.p;
+    const bar = fracBar(70, 84, 500, Math.round(pct), 100, CH(7).hex, fmt(pct, 1) + "%");
+    let g = txt(70, 40, "Thanh 100 phần bằng nhau (100%)", 17, MUT, "start", 700) + bar.svg;
+    g += txt(70, 162, "0%", 15, MUT, "middle", 700) + txt(570, 162, "100%", 15, MUT, "middle", 700);
+    let read;
+    if (S.mode === "pctof") {
+      const res = S.A * S.p / 100;
+      g += txt(320, 206, `${S.p}% của ${S.A}`, 19, INK, "middle", 800);
+      read = `<p class="big">${S.p}% của ${S.A} là ${S.A} · ${FR(S.p, 100)} = <b>${fmt(res, 2)}</b></p><p>Phần còn lại là ${100 - S.p}% của ${S.A}, bằng <b>${fmt(S.A - res, 2)}</b>.</p>`;
+    } else if (S.mode === "ratio") {
+      const r = S.A / S.b * 100, [ra, rb] = simp(S.A, S.b);
+      g += txt(320, 206, `${S.A} so với ${S.b}`, 19, INK, "middle", 800);
+      read = `<p class="big">Tỉ số của ${S.A} và ${S.b} là ${FR(S.A, S.b)} = ${FR(ra, rb)}; tỉ số phần trăm là <b>${fmt(r, 2)}%</b></p>
+        <p>Tính bằng ${FR(S.A, S.b)} · 100% = ${fmt(r, 2)}%.${r > 100 ? " Tỉ số phần trăm có thể lớn hơn 100% khi a lớn hơn b." : ""}</p>`;
+    } else {
+      const res = S.A * 100 / S.p;
+      g += txt(320, 206, `${S.p}% của số cần tìm là ${S.A}`, 19, INK, "middle", 800);
+      read = `<p class="big">Số cần tìm là ${S.A} : ${FR(S.p, 100)} = <b>${fmt(res, 2)}</b></p><p>Kiểm tra: ${S.p}% của ${fmt(res, 2)} bằng ${fmt(res * S.p / 100, 2)}.</p>`;
+    }
+    return { stage: svgWrap(g, 240), read };
+  }
+};
+
+/* ---- Hình học: tiện ích ---- */
+const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+const lineThrough = (p, q, color, width = 2.5, dash = "") => {
+  const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+  return `<line x1="${p.x - ux * 900}" y1="${p.y - uy * 900}" x2="${p.x + ux * 900}" y2="${p.y + uy * 900}" stroke="${color}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`;
+};
+const seg = (p, q, color, width = 3.5) => `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+const ray = (p, q, color, width = 3.5) => {
+  const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1;
+  return `<line x1="${p.x}" y1="${p.y}" x2="${p.x + dx / L * 900}" y2="${p.y + dy / L * 900}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+};
+const eqMark = (p, q, color) => {
+  const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1;
+  const nx = -dy / L * 9, ny = dx / L * 9;
+  return `<line x1="${mx - nx}" y1="${my - ny}" x2="${mx + nx}" y2="${my + ny}" stroke="${color}" stroke-width="3"/>`;
+};
+const dragHint = txt(360, 24, "Kéo các điểm màu để thay đổi hình", 15, MUT, "middle", 600);
+
+/* ---- Bài 32 ---- */
+SIMS[32] = {
+  controls: [{ type: "button", label: "Đặt C thẳng hàng với A, B", act: "align" },
+             { type: "button", label: "Đưa C ra ngoài đường thẳng", act: "out" }],
+  init: () => ({ A: { x: 150, y: 250 }, B: { x: 520, y: 140 }, C: { x: 360, y: 90 } }),
+  actions: {
+    align(S) { S.C = { x: (S.A.x + S.B.x) / 2, y: (S.A.y + S.B.y) / 2 }; },
+    out(S) { S.C = { x: 360, y: 80 }; }
+  },
+  draw(S) {
+    const c = CH(8).hex;
+    const area2 = Math.abs((S.B.x - S.A.x) * (S.C.y - S.A.y) - (S.B.y - S.A.y) * (S.C.x - S.A.x));
+    const dToLine = area2 / Math.max(1, dist(S.A, S.B)), on = dToLine < 7;
+    let g = dragHint + lineThrough(S.A, S.B, c) + txt(S.B.x + 46, S.B.y - 26, "d", 22, c, "middle", 700, true);
+    g += dragDot(S.A.x, S.A.y, "A", c) + ptLabel(S.A.x - 20, S.A.y + 26, "A");
+    g += dragDot(S.B.x, S.B.y, "B", c) + ptLabel(S.B.x + 20, S.B.y + 26, "B");
+    g += dragDot(S.C.x, S.C.y, "C", on ? "#12805c" : "#c22a5a") + ptLabel(S.C.x, S.C.y - 24, "C");
+    const read = `<p class="big">A ∈ d, B ∈ d, C ${on ? "∈" : "∉"} d</p>
+      <p>${on ? "Ba điểm A, B, C <b>thẳng hàng</b> vì cùng thuộc đường thẳng d." : "Ba điểm A, B, C <b>không thẳng hàng</b> vì C không thuộc đường thẳng d."}
+      Khoảng cách từ C tới đường thẳng d khoảng <b>${fmt(dToLine / 40, 2)} cm</b> trên hình.</p>
+      <p>Qua hai điểm phân biệt A và B chỉ có <b>một</b> đường thẳng duy nhất.</p>`;
+    return { stage: svgWrap(g, 360), read };
+  }
+};
+
+/* ---- Bài 33 ---- */
+SIMS[33] = {
+  controls: [
+    { k: "ray", label: "Tia cần xét", type: "select", options: [["AB", "Tia AB (gốc A)"], ["BA", "Tia BA (gốc B)"], ["both", "Hai tia đối nhau gốc M"]], val: "AB" },
+    { type: "button", label: "Đặt M nằm giữa A và B", act: "mid" }
+  ],
+  init: () => ({ A: { x: 140, y: 220 }, B: { x: 560, y: 220 }, M: { x: 330, y: 220 } }),
+  actions: { mid(S) { S.M = { x: (S.A.x + S.B.x) / 2, y: (S.A.y + S.B.y) / 2 }; } },
+  draw(S) {
+    const c = CH(8).hex;
+    const area2 = Math.abs((S.B.x - S.A.x) * (S.M.y - S.A.y) - (S.B.y - S.A.y) * (S.M.x - S.A.x));
+    const collinear = area2 / Math.max(1, dist(S.A, S.B)) < 7;
+    const between = collinear && dist(S.A, S.M) + dist(S.M, S.B) <= dist(S.A, S.B) + 8 && dist(S.A, S.M) > 14 && dist(S.M, S.B) > 14;
+    let g = dragHint;
+    if (S.ray === "AB") g += ray(S.A, S.B, c) + txt(668, S.A.y - 18, "tia AB", 16, c, "end", 700);
+    else if (S.ray === "BA") g += ray(S.B, S.A, c) + txt(52, S.B.y - 18, "tia BA", 16, c, "start", 700);
+    else g += ray(S.M, S.B, c) + ray(S.M, S.A, "#c22a5a") + txt(360, 90, "Hai tia MA và MB đối nhau (chung gốc M)", 16, INK, "middle", 700);
+    g += seg(S.A, S.B, INK, 2);
+    g += dragDot(S.A.x, S.A.y, "A", c) + ptLabel(S.A.x, S.A.y + 34, "A");
+    g += dragDot(S.B.x, S.B.y, "B", c) + ptLabel(S.B.x, S.B.y + 34, "B");
+    g += dragDot(S.M.x, S.M.y, "M", between ? "#12805c" : "#c22a5a") + ptLabel(S.M.x, S.M.y - 24, "M");
+    const cm = v => fmt(v / 40, 2);
+    const read = `<p class="big">${between ? "M nằm giữa hai điểm A và B" : "M không nằm giữa hai điểm A và B"}</p>
+      <p>AM = ${cm(dist(S.A, S.M))} cm, MB = ${cm(dist(S.M, S.B))} cm, AB = ${cm(dist(S.A, S.B))} cm.
+      ${between ? `AM + MB = ${cm(dist(S.A, S.M) + dist(S.M, S.B))} cm = AB.` : "Khi M nằm giữa A và B thì AM + MB = AB."}</p>
+      <p>Tia AB có gốc A và đi qua B; tia BA có gốc B — hai tia khác nhau.</p>`;
+    return { stage: svgWrap(g, 340), read };
+  }
+};
+
+/* ---- Bài 34 ---- */
+SIMS[34] = {
+  controls: [{ k: "t", label: "Vị trí điểm M trên đoạn AB (%)", min: 0, max: 100, step: 1, val: 40, unit: "%" }],
+  init: () => ({ A: { x: 130, y: 170 }, B: { x: 570, y: 170 } }),
+  draw(S) {
+    const c = CH(8).hex, L = dist(S.A, S.B), cmL = L / 40;
+    const M = { x: S.A.x + (S.B.x - S.A.x) * S.t / 100, y: S.A.y + (S.B.y - S.A.y) * S.t / 100 };
+    let g = dragHint;
+    /* thước dọc theo đoạn thẳng */
+    const dx = S.B.x - S.A.x, dy = S.B.y - S.A.y, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+    const rx = S.A.x + nx * 52, ry = S.A.y + ny * 52;
+    g += `<line x1="${rx - ux * 30}" y1="${ry - uy * 30}" x2="${rx + ux * (L + 30)}" y2="${ry + uy * (L + 30)}" stroke="${MUT}" stroke-width="26" stroke-opacity="0.16"/>`;
+    for (let i = 0; i <= Math.floor(cmL * 2); i++) {
+      const px = rx + ux * i * 20, py = ry + uy * i * 20, len = i % 2 === 0 ? 13 : 8;
+      g += `<line x1="${px}" y1="${py}" x2="${px + nx * len}" y2="${py + ny * len}" stroke="${INK}" stroke-width="1.6"/>`;
+      if (i % 2 === 0) g += txt(px + nx * 30, py + ny * 30 + 5, i / 2, 14, MUT, "middle", 600);
+    }
+    g += txt(rx + ux * (L / 2) + nx * 62, ry + uy * (L / 2) + ny * 62, "cm", 15, MUT, "middle", 700);
+    g += seg(S.A, S.B, c, 4);
+    g += dragDot(S.A.x, S.A.y, "A", c) + ptLabel(S.A.x, S.A.y - 24, "A");
+    g += dragDot(S.B.x, S.B.y, "B", c) + ptLabel(S.B.x, S.B.y - 24, "B");
+    g += dot(M.x, M.y, 8, "#c22a5a") + ptLabel(M.x, M.y - 24, "M");
+    const am = dist(S.A, M) / 40, mb = dist(M, S.B) / 40;
+    const read = `<p class="big">AB = ${fmt(cmL, 2)} cm</p>
+      <p>M nằm giữa A và B: AM = ${fmt(am, 2)} cm, MB = ${fmt(mb, 2)} cm, AM + MB = <b>${fmt(am + mb, 2)} cm</b> = AB.</p>
+      <p>Kéo hai đầu A, B để thay đổi độ dài; kéo thanh trượt để dời M — tổng AM + MB không đổi.</p>`;
+    return { stage: svgWrap(g, 360), read };
+  }
+};
+
+/* ---- Bài 35 ---- */
+SIMS[35] = {
+  controls: [{ type: "button", label: "Đoạn AB nằm ngang dài 8 cm", act: "flat" }],
+  init: () => ({ A: { x: 140, y: 240 }, B: { x: 580, y: 130 } }),
+  actions: { flat(S) { S.A = { x: 180, y: 190 }; S.B = { x: 500, y: 190 }; } },
+  draw(S) {
+    const c = CH(8).hex, M = { x: (S.A.x + S.B.x) / 2, y: (S.A.y + S.B.y) / 2 };
+    let g = dragHint + seg(S.A, S.B, c, 4) + eqMark(S.A, M, "#c22a5a") + eqMark(M, S.B, "#c22a5a");
+    g += dragDot(S.A.x, S.A.y, "A", c) + ptLabel(S.A.x - 14, S.A.y + 30, "A");
+    g += dragDot(S.B.x, S.B.y, "B", c) + ptLabel(S.B.x + 14, S.B.y + 30, "B");
+    g += dot(M.x, M.y, 9, "#c22a5a") + ptLabel(M.x, M.y - 26, "M");
+    const ab = dist(S.A, S.B) / 40;
+    const read = `<p class="big">M là trung điểm của AB: MA = MB = ${fmt(ab / 2, 2)} cm</p>
+      <p>AB = ${fmt(ab, 2)} cm nên MA = MB = AB : 2 = <b>${fmt(ab / 2, 2)} cm</b>. Hai dấu gạch giống nhau trên hình cho biết hai đoạn MA và MB bằng nhau.</p>
+      <p>M thỏa cả hai điều kiện: nằm giữa A và B, và cách đều hai đầu mút.</p>`;
+    return { stage: svgWrap(g, 360), read };
+  }
+};
+
+/* ---- Bài 36 & 37 dùng chung góc ---- */
+function angleOf(O, P) { return Math.atan2(-(P.y - O.y), P.x - O.x) * 180 / Math.PI; }
+function angleBetween(O, P, Q) {
+  let d = Math.abs(angleOf(O, P) - angleOf(O, Q)) % 360;
+  return d > 180 ? 360 - d : d;
+}
+const angleType = a => a < 89.5 ? "góc nhọn" : a <= 90.5 ? "góc vuông" : a < 179.5 ? "góc tù" : "góc bẹt";
+function arcPath(O, P, Q, r) {
+  const a1 = Math.atan2(P.y - O.y, P.x - O.x), a2 = Math.atan2(Q.y - O.y, Q.x - O.x);
+  let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  const steps = 40; let path = "";
+  for (let i = 0; i <= steps; i++) {
+    const a = a1 + d * i / steps, x = O.x + r * Math.cos(a), y = O.y + r * Math.sin(a);
+    path += (i ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+  }
+  return path;
+}
+SIMS[36] = {
+  controls: [
+    { type: "button", label: "Tạo góc vuông", act: "right" },
+    { type: "button", label: "Tạo góc bẹt", act: "flat" },
+    { type: "button", label: "Tạo góc nhọn 45°", act: "acute" }
+  ],
+  init: () => ({ O: { x: 300, y: 260 }, A: { x: 560, y: 260 }, B: { x: 470, y: 90 } }),
+  actions: {
+    right(S) { S.A = { x: S.O.x + 260, y: S.O.y }; S.B = { x: S.O.x, y: S.O.y - 210 }; },
+    flat(S) { S.A = { x: S.O.x + 260, y: S.O.y }; S.B = { x: S.O.x - 260, y: S.O.y }; },
+    acute(S) { S.A = { x: S.O.x + 260, y: S.O.y }; S.B = { x: S.O.x + 184, y: S.O.y - 184 }; }
+  },
+  draw(S) {
+    const c = CH(8).hex, ang = angleBetween(S.O, S.A, S.B), type = angleType(ang);
+    let g = dragHint;
+    g += `<path d="${arcPath(S.O, S.A, S.B, 78)}" fill="none" stroke="#c22a5a" stroke-width="3"/>`;
+    if (type === "góc vuông") {
+      const u1 = { x: (S.A.x - S.O.x) / dist(S.O, S.A), y: (S.A.y - S.O.y) / dist(S.O, S.A) };
+      const u2 = { x: (S.B.x - S.O.x) / dist(S.O, S.B), y: (S.B.y - S.O.y) / dist(S.O, S.B) };
+      const p1 = { x: S.O.x + u1.x * 34, y: S.O.y + u1.y * 34 }, p2 = { x: S.O.x + u2.x * 34, y: S.O.y + u2.y * 34 };
+      const p3 = { x: p1.x + u2.x * 34, y: p1.y + u2.y * 34 };
+      g += `<path d="M ${p1.x} ${p1.y} L ${p3.x} ${p3.y} L ${p2.x} ${p2.y}" fill="none" stroke="#c22a5a" stroke-width="2.5"/>`;
+    }
+    g += ray(S.O, S.A, c) + ray(S.O, S.B, "#0e7c86");
+    g += dragDot(S.A.x, S.A.y, "A", c) + ptLabel(S.A.x + 18, S.A.y + 8, "A");
+    g += dragDot(S.B.x, S.B.y, "B", "#0e7c86") + ptLabel(S.B.x, S.B.y - 24, "B");
+    g += dragDot(S.O.x, S.O.y, "O", "#c22a5a") + ptLabel(S.O.x - 22, S.O.y + 30, "O");
+    g += txt(360, 352, `∠AOB = ${fmt(ang, 0)}° — ${type}`, 21, INK, "middle", 800);
+    const read = `<p class="big">Góc AOB có đỉnh O, hai cạnh OA và OB, số đo ${fmt(ang, 1)}° — ${type}.</p>
+      <p>Góc nhọn nhỏ hơn 90°, góc vuông bằng 90°, góc tù lớn hơn 90° và nhỏ hơn 180°, góc bẹt bằng 180° (hai cạnh là hai tia đối nhau).</p>`;
+    return { stage: svgWrap(g, 380), read };
+  }
+};
+
+/* ---- Bài 37 ---- */
+SIMS[37] = {
+  controls: [{ k: "ang", label: "Số đo góc (độ)", min: 0, max: 180, step: 1, val: 60, unit: "°" }],
+  draw(S) {
+    const O = { x: 360, y: 300 }, R = 250, c = CH(8).hex;
+    const rad = S.ang * Math.PI / 180, P = { x: O.x + R * Math.cos(rad), y: O.y - R * Math.sin(rad) };
+    let g = `<path d="M ${O.x - R} ${O.y} A ${R} ${R} 0 0 1 ${O.x + R} ${O.y} Z" fill="${c}" fill-opacity="0.07" stroke="${MUT}" stroke-width="2"/>`;
+    for (let a = 0; a <= 180; a += 10) {
+      const r1 = a * Math.PI / 180, big = a % 30 === 0;
+      const x1 = O.x + (R - (big ? 26 : 14)) * Math.cos(r1), y1 = O.y - (R - (big ? 26 : 14)) * Math.sin(r1);
+      const x2 = O.x + R * Math.cos(r1), y2 = O.y - R * Math.sin(r1);
+      g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="${big ? 2.2 : 1.2}"/>`;
+      if (big) g += txt(O.x + (R - 48) * Math.cos(r1), O.y - (R - 48) * Math.sin(r1) + 6, a, 16, MUT, "middle", 700);
+    }
+    g += `<path d="${arcPath(O, { x: O.x + R, y: O.y }, P, 96)}" fill="none" stroke="#c22a5a" stroke-width="3.5"/>`;
+    g += seg(O, { x: O.x + R + 34, y: O.y }, c, 4) + seg(O, { x: O.x + (R + 34) * Math.cos(rad), y: O.y - (R + 34) * Math.sin(rad) }, "#c22a5a", 4);
+    g += dot(O.x, O.y, 8, INK) + ptLabel(O.x, O.y + 32, "O");
+    g += txt(360, 40, `∠xOy = ${S.ang}° — ${angleType(S.ang)}`, 22, INK, "middle", 800);
+    const read = `<p class="big">Số đo góc là ${S.ang}° (${angleType(S.ang)}).</p>
+      <p>Đặt tâm thước trùng đỉnh O, cạnh Ox trùng vạch 0°, cạnh Oy đi qua vạch <b>${S.ang}</b> trên cùng thang đo.</p>
+      <p>Góc bù với góc này (tổng 180°) là <b>${180 - S.ang}°</b>${S.ang < 90 ? `; góc phụ (tổng 90°) là <b>${90 - S.ang}°</b>` : ""}.</p>`;
+    return { stage: svgWrap(g, 360), read };
+  }
+};
+
+/* ---- Bài 38 ---- */
+SIMS[38] = {
+  controls: [
+    { type: "button", label: "+1 Toán", act: "c0" }, { type: "button", label: "+1 Ngữ văn", act: "c1" },
+    { type: "button", label: "+1 Tiếng Anh", act: "c2" }, { type: "button", label: "+1 Thể dục", act: "c3" },
+    { type: "button", label: "Khảo sát nhanh 30 bạn (ngẫu nhiên)", act: "survey" }
+  ],
+  init: () => ({ counts: [8, 5, 6, 4] }),
+  actions: {
+    c0(S) { S.counts[0]++; }, c1(S) { S.counts[1]++; }, c2(S) { S.counts[2]++; }, c3(S) { S.counts[3]++; },
+    survey(S) { for (let i = 0; i < 30; i++) S.counts[Math.floor(Math.random() * 4)]++; }
+  },
+  draw(S) {
+    const names = ["Toán", "Ngữ văn", "Tiếng Anh", "Thể dục"], total = S.counts.reduce((a, b) => a + b, 0);
+    const max = Math.max(...S.counts), min = Math.min(...S.counts);
+    const rows = names.map((n, i) =>
+      `<tr><td>${n}</td><td style="letter-spacing:2px">${tally(S.counts[i])}</td><td><b>${S.counts[i]}</b></td><td>${total ? fmt(S.counts[i] / total * 100, 1) : "–"}%</td></tr>`).join("");
+    const stage = `<div style="padding:14px"><p style="margin:0 0 8px;color:var(--muted);font-weight:700">Bảng kiểm đếm: Môn học yêu thích nhất của học sinh trong lớp</p>
+      <table class="data"><thead><tr><th>Môn học</th><th>Vạch kiểm đếm</th><th>Số bạn</th><th>Tỉ lệ</th></tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin:6px 0 0">Tổng số bạn được khảo sát: <b>${total}</b>. Bấm các nút +1 mỗi khi có thêm một bạn trả lời.</p></div>`;
+    const read = `<p class="big">Môn được yêu thích nhất: ${names[S.counts.indexOf(max)]} (${max} bạn) · ít nhất: ${names[S.counts.indexOf(min)]} (${min} bạn)</p>
+      <p>Tên môn học là <b>dữ liệu không phải số</b>; số bạn chọn mỗi môn là <b>dữ liệu số</b> thu được bằng kiểm đếm. Dữ liệu được thu thập bằng cách hỏi (khảo sát) từng học sinh.</p>`;
+    return { stage, read };
+  }
+};
+
+/* ---- Bài 39 ---- */
+SIMS[39] = {
+  controls: [
+    { k: "v0", label: "Số học sinh thích Toán", min: 0, max: 40, step: 1, val: 15 },
+    { k: "v1", label: "Số học sinh thích Ngữ văn", min: 0, max: 40, step: 1, val: 10 },
+    { k: "v2", label: "Số học sinh thích Tiếng Anh", min: 0, max: 40, step: 1, val: 20 },
+    { k: "v3", label: "Số học sinh thích Thể dục", min: 0, max: 40, step: 1, val: 5 },
+    { k: "scale", label: "Mỗi biểu tượng biểu diễn", type: "select", options: [["1", "1 học sinh"], ["2", "2 học sinh"], ["5", "5 học sinh"]], val: "5" }
+  ],
+  draw(S) {
+    const names = ["Toán", "Ngữ văn", "Tiếng Anh", "Thể dục"], vals = [S.v0, S.v1, S.v2, S.v3], sc = +S.scale;
+    const rows = names.map((n, i) => {
+      const full = Math.floor(vals[i] / sc), rem = vals[i] % sc;
+      let icons = "";
+      for (let j = 0; j < full; j++) icons += `<span style="color:${CH(9).hex}">★</span>`;
+      if (rem) icons += `<span style="color:${CH(9).hex};opacity:${0.25 + 0.6 * rem / sc}">★</span>`;
+      return `<tr><td>${n}</td><td style="text-align:left;font-size:1.35rem;letter-spacing:3px">${icons || "—"}</td><td><b>${vals[i]}</b></td></tr>`;
+    }).join("");
+    const stage = `<div style="padding:14px"><p style="margin:0 0 8px;color:var(--muted);font-weight:700">Biểu đồ tranh: Môn học yêu thích (★ = ${sc} học sinh)</p>
+      <table class="data"><thead><tr><th>Môn học</th><th>Biểu tượng</th><th>Số học sinh</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    const total = vals.reduce((a, b) => a + b, 0), max = Math.max(...vals);
+    const read = `<p class="big">Tổng số học sinh: ${total} · Môn được thích nhất: ${names[vals.indexOf(max)]} (${max} bạn)</p>
+      <p>Mỗi biểu tượng ★ biểu diễn <b>${sc} học sinh</b> theo chú thích; biểu tượng mờ một phần biểu diễn số còn lại chưa đủ một biểu tượng đầy. Đổi tỉ lệ để thấy biểu đồ gọn hơn mà dữ liệu không đổi.</p>`;
+    return { stage, read };
+  }
+};
+
+/* ---- Bài 40 ---- */
+SIMS[40] = {
+  controls: [
+    { k: "v0", label: "Tháng 9 (quyển sách)", min: 0, max: 60, step: 1, val: 25 },
+    { k: "v1", label: "Tháng 10 (quyển sách)", min: 0, max: 60, step: 1, val: 40 },
+    { k: "v2", label: "Tháng 11 (quyển sách)", min: 0, max: 60, step: 1, val: 35 },
+    { k: "v3", label: "Tháng 12 (quyển sách)", min: 0, max: 60, step: 1, val: 50 }
+  ],
+  draw(S) {
+    const names = ["Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"], vals = [S.v0, S.v1, S.v2, S.v3];
+    const stage = barChart(names.map((n, i) => ({ label: n, values: [vals[i]] })), CH(9).hex, { unit: "Số quyển sách thư viện cho mượn" });
+    const total = vals.reduce((a, b) => a + b, 0), max = Math.max(...vals), min = Math.min(...vals);
+    const read = `<p class="big">Nhiều nhất: ${names[vals.indexOf(max)]} (${max} quyển) · Ít nhất: ${names[vals.indexOf(min)]} (${min} quyển)</p>
+      <p>Tổng 4 tháng: <b>${total} quyển</b>, trung bình mỗi tháng <b>${fmt(total / 4, 1)} quyển</b>. Chiều cao mỗi cột tỉ lệ với số quyển sách, thang chia bắt đầu từ 0.</p>`;
+    return { stage, read };
+  }
+};
+
+/* ---- Bài 41 ---- */
+SIMS[41] = {
+  controls: [
+    { k: "a0", label: "Lớp 6A — Nam", min: 0, max: 30, step: 1, val: 18 },
+    { k: "a1", label: "Lớp 6A — Nữ", min: 0, max: 30, step: 1, val: 16 },
+    { k: "b0", label: "Lớp 6B — Nam", min: 0, max: 30, step: 1, val: 15 },
+    { k: "b1", label: "Lớp 6B — Nữ", min: 0, max: 30, step: 1, val: 20 },
+    { k: "c0", label: "Lớp 6C — Nam", min: 0, max: 30, step: 1, val: 17 },
+    { k: "c1", label: "Lớp 6C — Nữ", min: 0, max: 30, step: 1, val: 17 }
+  ],
+  draw(S) {
+    const items = [
+      { label: "Lớp 6A", values: [S.a0, S.a1] }, { label: "Lớp 6B", values: [S.b0, S.b1] }, { label: "Lớp 6C", values: [S.c0, S.c1] }
+    ];
+    let stage = barChart(items, ["#2563eb", CH(9).hex], { unit: "Số học sinh nam và nữ của ba lớp 6" });
+    stage = stage.replace("</svg>", "") ;
+    const legend = `<div class="chips" style="justify-content:center;margin-top:2px">
+      <span class="chip"><span style="color:#2563eb">■</span> Nam</span>
+      <span class="chip"><span style="color:${CH(9).hex}">■</span> Nữ</span></div>`;
+    const totals = items.map(i => i.values[0] + i.values[1]);
+    const nam = S.a0 + S.b0 + S.c0, nu = S.a1 + S.b1 + S.c1;
+    const read = `<p class="big">Tổng số học sinh: ${nam + nu} (nam ${nam}, nữ ${nu})</p>
+      <p>Sĩ số từng lớp: 6A có ${totals[0]}, 6B có ${totals[1]}, 6C có ${totals[2]} học sinh. Hai cột cạnh nhau giúp so sánh nam – nữ ngay trong từng lớp và giữa các lớp.</p>`;
+    return { stage: stage + "</svg>" + legend, read };
+  }
+};
+
+/* ---- Bài 42 ---- */
+const EXP42 = {
+  coin: { name: "Tung đồng xu", outcomes: ["Mặt sấp", "Mặt ngửa"], events: [["sap", "Xuất hiện mặt sấp", [0]], ["ngua", "Xuất hiện mặt ngửa", [1]]] },
+  dice: { name: "Gieo xúc xắc", outcomes: ["1", "2", "3", "4", "5", "6"], events: [["chan", "Mặt xuất hiện là số chẵn", [1, 3, 5]], ["le", "Mặt xuất hiện là số lẻ", [0, 2, 4]], ["lon4", "Mặt xuất hiện lớn hơn 4", [4, 5]], ["bay", "Mặt xuất hiện là 7", []]] },
+  spin: { name: "Quay vòng quay 4 màu", outcomes: ["Đỏ", "Xanh", "Vàng", "Tím"], events: [["do", "Kim chỉ màu đỏ", [0]], ["xanhvang", "Kim chỉ màu xanh hoặc vàng", [1, 2]]] }
+};
+SIMS[42] = {
+  controls: [
+    { k: "exp", label: "Trò chơi / thí nghiệm", type: "select", options: [["coin", "Tung đồng xu"], ["dice", "Gieo xúc xắc"], ["spin", "Quay vòng quay 4 màu"]], val: "dice" },
+    { k: "ev", label: "Sự kiện xét", type: "select", options: [["0", "Sự kiện thứ nhất"], ["1", "Sự kiện thứ hai"], ["2", "Sự kiện thứ ba (nếu có)"], ["3", "Sự kiện thứ tư (nếu có)"]], val: "0" },
+    { type: "button", label: "Thực hiện 1 lần", act: "run" },
+    { type: "button", label: "Thực hiện 20 lần", act: "run20" }
+  ],
+  init: () => ({ last: null, hits: 0, trials: 0, log: [] }),
+  actions: {
+    run(S) { doTrial42(S); },
+    run20(S) { for (let i = 0; i < 20; i++) doTrial42(S); }
+  },
+  draw(S) {
+    const ex = EXP42[S.exp], evIdx = Math.min(+S.ev, ex.events.length - 1), ev = ex.events[evIdx];
+    const chips = ex.outcomes.map((o, i) =>
+      `<span class="chip ${ev[2].includes(i) ? "fav" : ""} ${S.last === i ? "hit" : ""}">${o}</span>`).join("");
+    let visual = "";
+    if (S.exp === "dice") {
+      const pips = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+      const face = S.last === null ? 6 : S.last + 1;
+      visual = `<rect x="300" y="30" width="120" height="120" rx="18" fill="${PANEL}" stroke="${INK}" stroke-width="3"/>` +
+        pips[face].map(([dx, dy]) => dot(360 + dx * 32, 90 + dy * 32, 11, CH(9).hex)).join("");
+    } else if (S.exp === "coin") {
+      visual = `<circle cx="360" cy="92" r="62" fill="#f59e0b" fill-opacity="0.25" stroke="#d97706" stroke-width="4"/>` +
+        txt(360, 106, S.last === null ? "?" : S.last === 0 ? "SẤP" : "NGỬA", 30, "#b45309", "middle", 800);
+    } else {
+      const cols = ["#dc2626", "#2563eb", "#f59e0b", "#7c3aed"];
+      visual = cols.map((c, i) => {
+        const a1 = i * Math.PI / 2 - Math.PI / 2, a2 = a1 + Math.PI / 2;
+        return `<path d="M 360 92 L ${360 + 66 * Math.cos(a1)} ${92 + 66 * Math.sin(a1)} A 66 66 0 0 1 ${360 + 66 * Math.cos(a2)} ${92 + 66 * Math.sin(a2)} Z" fill="${c}" fill-opacity="${S.last === i ? 1 : 0.45}" stroke="#fff" stroke-width="3"/>`;
+      }).join("") + `<path d="M 360 8 l -10 22 h 20 z" fill="${INK}"/>`;
+    }
+    const stage = svgWrap(visual, 190) +
+      `<div style="padding:4px 14px 14px"><p style="margin:0 0 4px;color:var(--muted);font-weight:700">Các kết quả có thể của ${ex.name.toLowerCase()} (kết quả thuận lợi cho sự kiện được viền màu):</p>
+       <div class="chips">${chips}</div>
+       ${S.log.length ? `<p style="margin:4px 0 0">Kết quả các lần gần nhất: <b>${S.log.slice(-12).join(" · ")}</b></p>` : ""}</div>`;
+    const read = `<p class="big">Sự kiện: “${ev[1]}”</p>
+      <p>Số kết quả có thể: <b>${ex.outcomes.length}</b>. Số kết quả thuận lợi cho sự kiện: <b>${ev[2].length}</b>${ev[2].length ? ` (${ev[2].map(i => ex.outcomes[i]).join(", ")})` : " — sự kiện không thể xảy ra"}.</p>
+      <p>${S.trials ? `Đã thực hiện ${S.trials} lần, sự kiện xảy ra ${S.hits} lần.` : "Bấm “Thực hiện” để thử và quan sát kết quả ngẫu nhiên."}</p>`;
+    return { stage, read };
+  }
+};
+function doTrial42(S) {
+  const ex = EXP42[S.exp], ev = ex.events[Math.min(+S.ev, ex.events.length - 1)];
+  S.last = Math.floor(Math.random() * ex.outcomes.length);
+  S.trials++; if (ev[2].includes(S.last)) S.hits++;
+  S.log.push(ex.outcomes[S.last]); if (S.log.length > 40) S.log.shift();
+}
+
+/* ---- Bài 43 ---- */
+SIMS[43] = {
+  controls: [
+    { k: "exp", label: "Thí nghiệm", type: "select", options: [["coin", "Tung đồng xu — sự kiện mặt sấp"], ["dice", "Gieo xúc xắc — sự kiện mặt 6 chấm"]], val: "coin" },
+    { type: "button", label: "Thử 1 lần", act: "r1" },
+    { type: "button", label: "Thử 10 lần", act: "r10" },
+    { type: "button", label: "Thử 100 lần", act: "r100" },
+    { type: "button", label: "Thử 1000 lần", act: "r1000" },
+    { type: "button", label: "Ghi số liệu vào bảng", act: "rec" },
+    { type: "button", label: "Xuất bảng (CSV)", act: "csv" }
+  ],
+  init: () => ({ n: 0, hits: 0, rows: [], lastExp: "coin" }),
+  actions: {
+    r1(S) { trial43(S, 1); }, r10(S) { trial43(S, 10); }, r100(S) { trial43(S, 100); }, r1000(S) { trial43(S, 1000); },
+    rec(S) { if (S.n > 0) S.rows.push([S.exp === "coin" ? "Đồng xu" : "Xúc xắc", S.n, S.hits, fmt(S.hits / S.n, 4)]); },
+    csv(S) {
+      const csv = "Thí nghiệm,Tổng số lần thử,Số lần sự kiện xảy ra,Xác suất thực nghiệm\n" +
+        S.rows.map(r => r.join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "xac-suat-thuc-nghiem.csv"; a.click(); URL.revokeObjectURL(a.href);
+    }
+  },
+  draw(S) {
+    if (S.lastExp !== S.exp) { S.n = 0; S.hits = 0; S.lastExp = S.exp; }
+    const theory = S.exp === "coin" ? 0.5 : 1 / 6;
+    const p = S.n ? S.hits / S.n : 0;
+    const x0 = 90, w = 540, yBar = 120, hBar = 54;
+    let g = txt(70, 40, S.exp === "coin" ? "Sự kiện: xuất hiện mặt sấp" : "Sự kiện: xuất hiện mặt 6 chấm", 18, MUT, "start", 700);
+    g += `<rect x="${x0}" y="${yBar}" width="${w}" height="${hBar}" rx="10" fill="${PANEL}" stroke="${MUT}" stroke-width="1.5"/>`;
+    if (S.n) g += `<rect x="${x0}" y="${yBar}" width="${Math.max(4, w * p)}" height="${hBar}" rx="10" fill="${CH(9).hex}" fill-opacity="0.85"/>`;
+    const tx = x0 + w * theory;
+    g += `<line x1="${tx}" y1="${yBar - 26}" x2="${tx}" y2="${yBar + hBar + 16}" stroke="${INK}" stroke-width="3" stroke-dasharray="7 5"/>` +
+      txt(tx, yBar - 36, `giá trị lí thuyết ${S.exp === "coin" ? "1/2" : "1/6"} ≈ ${fmt(theory, 3)}`, 15, INK, "middle", 700);
+    g += txt(x0, yBar + hBar + 38, "0", 15, MUT) + txt(x0 + w, yBar + hBar + 38, "1", 15, MUT);
+    if (S.n) g += txt(x0 + w * p / 2, yBar + hBar / 2 + 7, fmt(p, 3), 20, "#fff", "middle", 800);
+    const table = S.rows.length ? `<div style="padding:0 14px 14px"><table class="data"><thead><tr><th>Thí nghiệm</th><th>Tổng số lần thử</th><th>Số lần xảy ra</th><th>Xác suất thực nghiệm</th></tr></thead>
+      <tbody>${S.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}</tbody></table></div>` : "";
+    const read = S.n
+      ? `<p class="big">Xác suất thực nghiệm = ${FR(S.hits, S.n)} ≈ ${fmt(p, 4)}</p>
+         <p>Sự kiện xảy ra <b>${S.hits}</b> lần trong <b>${S.n}</b> lần thử, lệch khỏi giá trị lí thuyết ${fmt(theory, 3)} khoảng <b>${fmt(Math.abs(p - theory), 4)}</b>. Thử thêm nhiều lần để thấy tần suất ổn định dần.</p>`
+      : `<p class="big">Chưa có lần thử nào</p><p>Bấm “Thử 10 lần” vài lượt, rồi “Thử 1000 lần” để so sánh độ ổn định của xác suất thực nghiệm.</p>`;
+    return { stage: svgWrap(g, 250) + table, read };
+  }
+};
+function trial43(S, k) {
+  const sides = S.exp === "coin" ? 2 : 6;
+  for (let i = 0; i < k; i++) { S.n++; if (Math.floor(Math.random() * sides) === 0) S.hits++; }
+}
+
+/* ================= BỘ MÁY TRANG ================= */
+const visited = new Set();
+const states = {};
+let currentId = 23;
+
+function defaultState(id) {
+  const sim = SIMS[id], S = {};
+  (sim.controls || []).forEach(c => { if (c.k) S[c.k] = c.val; });
+  if (sim.init) Object.assign(S, sim.init());
+  return S;
+}
+function getState(id) { if (!states[id]) states[id] = defaultState(id); return states[id]; }
+
+function renderChapterCards() {
+  $("chapterCards").innerHTML = CHAPTERS.map(c => `
+    <button class="ch-card" style="--cc:${c.color}" data-ch="${c.id}">
+      <span class="rn">${c.rn.toUpperCase()}</span>
+      <h2>${c.name}</h2><p>${c.desc}</p>
+      <div class="go">Mở chương →</div>
+    </button>`).join("");
+  $("chapterCards").addEventListener("click", e => {
+    const b = e.target.closest("[data-ch]"); if (!b) return;
+    const first = LESSONS.find(l => l.ch === +b.dataset.ch);
+    openLesson(first.id, true);
+  });
+  $("mChapters").innerHTML = CHAPTERS.map(c =>
+    `<button style="--cc:${c.color}" data-mch="${c.id}">${c.rn.replace("Chương ", "Ch. ")} · ${c.name}</button>`).join("");
+  $("mChapters").addEventListener("click", e => {
+    const b = e.target.closest("[data-mch]"); if (!b) return;
+    openLesson(LESSONS.find(l => l.ch === +b.dataset.mch).id, true);
+  });
+  $("mLesson").addEventListener("change", e => openLesson(+e.target.value, true));
+}
+
+function renderNav(filter = "") {
+  const f = filter.trim().toLowerCase();
+  $("navList").innerHTML = CHAPTERS.map(c => {
+    const ls = LESSONS.filter(l => l.ch === c.id && (!f || (l.id + " " + l.title).toLowerCase().includes(f)));
+    if (!ls.length) return "";
+    return `<div class="nav-ch" style="--cc:${c.color}">
+      <button data-navch="${c.id}"><span>${c.rn}. ${c.name}</span><small>${ls.filter(l => visited.has(l.id)).length}/${LESSONS.filter(l => l.ch === c.id).length}</small></button>
+      <div class="nav-lessons">${ls.map(l => `
+        <button data-lesson="${l.id}" class="${l.id === currentId ? "active" : ""}">
+          <span class="no">${l.id}</span><span>${l.title}</span>${visited.has(l.id) ? '<span class="done">✓</span>' : ""}
+        </button>`).join("")}</div></div>`;
+  }).join("") || `<p style="color:var(--muted)">Không tìm thấy bài nào khớp.</p>`;
+  const cur = LESSONS.find(l => l.id === currentId);
+  $("mLesson").innerHTML = CHAPTERS.map(c =>
+    `<optgroup label="${c.rn}. ${c.name}">` +
+    LESSONS.filter(l => l.ch === c.id).map(l => `<option value="${l.id}" ${l.id === currentId ? "selected" : ""}>Bài ${l.id}. ${l.title}</option>`).join("") +
+    `</optgroup>`).join("");
+  document.querySelectorAll("#mChapters button").forEach(b =>
+    b.classList.toggle("active", +b.dataset.mch === cur.ch));
+  $("progText").textContent = `Đã mở ${visited.size}/21 bài`;
+  $("progFill").style.width = (visited.size / 21 * 100) + "%";
+}
+$("navList").addEventListener("click", e => {
+  const lb = e.target.closest("[data-lesson]");
+  if (lb) { openLesson(+lb.dataset.lesson, false); return; }
+  const cb = e.target.closest("[data-navch]");
+  if (cb) openLesson(LESSONS.find(l => l.ch === +cb.dataset.navch).id, false);
+});
+$("search").addEventListener("input", e => renderNav(e.target.value));
+
+function controlsHTML(sim, S) {
+  return (sim.controls || []).map(c => {
+    if (c.type === "button") return "";
+    if (c.type === "select") return `<div class="ctrl"><div class="lab"><label for="ctl-${c.k}">${c.label}</label></div>
+      <select id="ctl-${c.k}" data-k="${c.k}">${c.options.map(([v, lab]) =>
+        `<option value="${v}" ${String(S[c.k]) === String(v) ? "selected" : ""}>${lab}</option>`).join("")}</select></div>`;
+    return `<div class="ctrl"><div class="lab"><label for="ctl-${c.k}">${c.label}</label>
+      <output id="out-${c.k}">${fmt(S[c.k], c.dec || 0)}${c.unit || ""}</output></div>
+      <input type="range" id="ctl-${c.k}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${S[c.k]}"></div>`;
+  }).join("");
+}
+function buttonsHTML(sim) {
+  const btns = (sim.controls || []).filter(c => c.type === "button");
+  return `<div class="btnrow">${btns.map(c => `<button class="btn" data-act="${c.act}">${c.label}</button>`).join("")}
+    <button class="btn secondary" data-act="__reset">↺ Đặt lại bài</button></div>`;
+}
+
+function openLesson(id, scroll) {
+  currentId = id; visited.add(id);
+  const L = LESSONS.find(l => l.id === id), c = CH(L.ch), sim = SIMS[id], S = getState(id);
+  const idx = LESSONS.indexOf(L), prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
+  const root = $("lessonRoot");
+  root.innerHTML = `
+  <article class="lesson" style="--cc:${c.color}">
+    <div class="lesson-head">
+      <span class="badge">${c.rn} · Bài ${L.id}</span>
+      <h2>${L.title}</h2>
+    </div>
+    <div class="goal">
+      <div class="box"><h3>Mục tiêu học tập</h3><p>${L.goal}</p></div>
+      <div class="box"><h3>Kiến thức trọng tâm</h3><p class="keyformula">${L.key}</p></div>
+    </div>
+    <div class="simgrid">
+      <div>
+        <div class="stage" id="stage"></div>
+        <div class="readout"><h3>Số đo &amp; kết quả</h3><div id="readout"></div></div>
+      </div>
+      <aside class="controls">
+        <h3>Điều khiển mô phỏng</h3>
+        <div id="ctrlBox">${controlsHTML(sim, S)}</div>
+        <div id="btnBox">${buttonsHTML(sim)}</div>
+        <p style="color:var(--muted);font-size:.87rem;margin:12px 0 0">Thay đổi điều khiển hoặc kéo điểm trên hình — số đo cập nhật ngay. Dự đoán kết quả trước, rồi mới kiểm tra.</p>
+      </aside>
+    </div>
+    <div class="sections">
+      <section class="panelbox"><h3>Câu hỏi khám phá</h3>
+        ${L.explore.map(([q, h], i) => `<div class="qitem"><p><b>${i + 1}.</b> ${q}</p>
+          <button class="smallbtn" data-hint="${i}">Xem gợi ý</button>
+          <div class="hint" id="hint-${i}" hidden>${h}</div></div>`).join("")}
+      </section>
+      <section class="panelbox"><h3>Kiểm tra nhanh</h3>
+        ${L.quiz.map(([q, opts], qi) => `<div class="qitem"><p><b>Câu ${qi + 1}.</b> ${q}</p>
+          <div class="opts" data-quiz="${qi}">${opts.map((o, oi) =>
+            `<button data-oi="${oi}">${"ABCD"[oi]}. ${o}</button>`).join("")}</div>
+          <div id="fb-${qi}"></div></div>`).join("")}
+      </section>
+    </div>
+    <div class="prevnext">
+      <button id="prevBtn" ${prev ? "" : "disabled"}>← ${prev ? `Bài ${prev.id}. ${prev.title}` : "Bài đầu tiên"}</button>
+      <button id="nextBtn" ${next ? "" : "disabled"}>${next ? `Bài ${next.id}. ${next.title}` : "Bài cuối cùng"} →</button>
+    </div>
+  </article>`;
+
+  const update = () => {
+    const r = sim.draw(S);
+    $("stage").innerHTML = r.stage;
+    $("readout").innerHTML = r.read;
+    bindDrag();
+  };
+  root.querySelector("#ctrlBox").addEventListener("input", e => {
+    const el = e.target.closest("[data-k]"); if (!el) return;
+    const spec = sim.controls.find(x => x.k === el.dataset.k);
+    S[el.dataset.k] = el.tagName === "SELECT" ? el.value : +el.value;
+    const out = $("out-" + el.dataset.k);
+    if (out && spec) out.textContent = fmt(+el.value, spec.dec || 0) + (spec.unit || "");
+    update();
+  });
+  root.querySelector("#btnBox").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "__reset") {
+      states[id] = defaultState(id);
+      openLesson(id, false); return;
+    }
+    if (sim.actions && sim.actions[b.dataset.act]) sim.actions[b.dataset.act](S);
+    update();
+  });
+  if (prev) $("prevBtn").addEventListener("click", () => openLesson(prev.id, true));
+  if (next) $("nextBtn").addEventListener("click", () => openLesson(next.id, true));
+
+  function bindDrag() {
+    const stage = $("stage"), svg = stage.querySelector("svg");
+    if (!svg || !svg.querySelector("[data-drag]")) return;
+    let dragKey = null;
+    const toSVG = e => {
+      const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+      return { x: (e.clientX - r.left) / r.width * vb.width, y: (e.clientY - r.top) / r.height * vb.height };
+    };
+    svg.addEventListener("pointerdown", e => {
+      const t = e.target.closest("[data-drag]"); if (!t) return;
+      dragKey = t.dataset.drag;
+      svg.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    svg.addEventListener("pointermove", e => {
+      if (!dragKey || !S[dragKey]) return;
+      const p = toSVG(e), vb = svg.viewBox.baseVal;
+      S[dragKey] = {
+        x: Math.max(24, Math.min(vb.width - 24, p.x)),
+        y: Math.max(30, Math.min(vb.height - 24, p.y))
+      };
+      const r = sim.draw(S);
+      const tmp = document.createElement("div"); tmp.innerHTML = r.stage;
+      const ns = tmp.querySelector("svg");
+      if (ns) { svg.setAttribute("viewBox", ns.getAttribute("viewBox")); svg.innerHTML = ns.innerHTML; }
+      $("readout").innerHTML = r.read;
+    });
+    const end = () => { dragKey = null; };
+    svg.addEventListener("pointerup", end);
+    svg.addEventListener("pointercancel", end);
+  }
+
+  update();
+  renderNav($("search").value);
+  typeset(root);
+  if (scroll) root.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("lessonRoot").addEventListener("click", e => {
+  const hb = e.target.closest("[data-hint]");
+  if (hb) {
+    const h = $("hint-" + hb.dataset.hint);
+    h.hidden = !h.hidden;
+    hb.textContent = h.hidden ? "Xem gợi ý" : "Ẩn gợi ý";
+    return;
+  }
+  const ob = e.target.closest(".opts button");
+  if (ob) {
+    const L = LESSONS.find(l => l.id === currentId);
+    const qi = +ob.parentElement.dataset.quiz, oi = +ob.dataset.oi;
+    const ans = L.quiz[qi][2], explain = L.quiz[qi][3];
+    ob.parentElement.querySelectorAll("button").forEach((btn, i) => {
+      btn.classList.toggle("right", i === ans);
+      btn.classList.toggle("wrong", i === oi && oi !== ans);
+    });
+    const fb = $("fb-" + qi);
+    fb.innerHTML = `<div class="feedback ${oi === ans ? "ok" : "no"}"><b>${oi === ans ? "Đúng rồi!" : "Chưa đúng."}</b> ${explain}</div>`;
+    typeset(fb);
+  }
+});
+
+renderChapterCards();
+openLesson(23, false);
+setTimeout(() => { if (!(window.MathJax && MathJax.typesetPromise)) $("mjNotice").style.display = "block"; }, 8000);
+})();
+</script>
+</body>
+</html>
